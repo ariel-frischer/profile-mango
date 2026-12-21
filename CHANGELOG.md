@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Changed
+
+- Breaking: OpenCode now requires 2.4.5 (V2). Upgrade from 1.18.31 before applying a profile. Agent and role files use `model: provider/model#effort` instead of a separate `variant` line. Skills can use their folder name, and Mango preserves the top-level `skills` array.
+
+### Added
+
+- `mango brief <profile> --role <name> [--project <label>]` prints a one-shot launch brief offline without installing subagents or changing models. Go callers can use `profilemango.LaunchBrief`.
+- `--target dsh` previews and installs DeepSeek Harness 0.2.0-rc.2 headless model overlays with low or high reasoning effort.
+- `--target goose` switches the provider and model for Goose CLI 1.64.0 on Linux, with preview, drift detection and undo.
+
+### Fixed
+
+- Oh My Pi now preserves distinct `code` selectors in global presets when you update profile instructions.
+
 ## [0.4.0] - 2026-10-08
 
 ### Added
@@ -218,7 +234,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Initial project scaffolding
 
-[Unreleased]: https://github.com/ariel-frischer/profile-mango/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ariel-frischer/profile-mango/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/ariel-frischer/profile-mango/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ariel-frischer/profile-mango/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/ariel-frischer/profile-mango/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ariel-frischer/profile-mango/compare/v0.2.1...v0.3.0

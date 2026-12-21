@@ -72,7 +72,7 @@
     "globalInstructions": {
       "description": "Whole global instruction files per target, or under the target-neutral home key for files in the user's home directory (home: {AGENTS.md: ...} writes ~/AGENTS.md): file name to a resource path beneath the package root, or a non-empty list of such paths composed in order (each fragment but the last loses its trailing newlines and is followed by one blank line). Only files with pinned evidence install; others are skipped or blocked.",
       "type": "object",
-      "propertyNames": {"enum": ["home", "claude-code", "codex", "hermes", "jcode-fork", "oh-my-pi", "openclaw", "opencode", "pi"]},
+      "propertyNames": {"enum": ["home", "claude-code", "codex", "dsh", "goose", "hermes", "jcode-fork", "oh-my-pi", "openclaw", "opencode", "pi"]},
       "additionalProperties": {
         "type": "object",
         "propertyNames": {"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.md$"},
@@ -87,7 +87,7 @@
     "agentFiles": {
       "description": "Whole native subagent files per target, installed verbatim in the target's subagent directory (agents/ under its config directory): file name to resource path beneath the package root. Only targets that install role subagent files accept them, with their role-file extension (.toml for codex, .md otherwise); others are skipped or blocked. A file named like a declared role is rejected.",
       "type": "object",
-      "propertyNames": {"enum": ["claude-code", "codex", "hermes", "jcode-fork", "oh-my-pi", "openclaw", "opencode", "pi"]},
+      "propertyNames": {"enum": ["claude-code", "codex", "dsh", "goose", "hermes", "jcode-fork", "oh-my-pi", "openclaw", "opencode", "pi"]},
       "additionalProperties": {
         "type": "object",
         "propertyNames": {"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.(md|toml)$"},

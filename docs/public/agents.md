@@ -5,9 +5,10 @@ versions. Everything not listed for an agent is skipped and shown in the plan as
 `not installed for this agent: ...`, or blocks with `--strict`. No agent gets
 authentication, permissions, tools, plugins, MCP, or runtime enforcement.
 
-Each agent has one tested version. The tested range runs from that version up
+DeepSeek Harness requires an exact match. For other agents the tested range runs from the tested version up
 to the next minor release. Outside the range, or when the agent isn't found,
-install warns but still plans. See [concepts](concepts.md#tested-versions).
+install normally warns but still plans. Goose CLI requires an exact match.
+See [concepts](concepts.md#tested-versions).
 `--config <agent>=<path>` replaces any default path below.
 
 ## Before a live test
@@ -53,17 +54,19 @@ apply shows in the plan as `effort <value>: NOT APPLIED`.
 | --- | --- | --- | --- |
 | Claude Code | `2.1.278` | `>=2.1.278 <2.2.0` | `~/.claude/profiles/<profile>.json` next to `~/.claude/settings.json` |
 | Codex | `0.157.1` | `>=0.157.1 <0.158.0` | `$CODEX_HOME/<profile>.config.toml` next to `$CODEX_HOME/config.toml`, default `~/.codex/` |
-| OpenCode | `1.18.31` | `>=1.18.31 <1.19.0` | `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json` |
+| OpenCode | `2.4.5` | `>=2.4.5 <2.5.0` | `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json` |
 | Pi | `0.87.1` | `>=0.87.1 <0.88.0` | `~/.pi/agent/settings.json` (or `$PI_CODING_AGENT_DIR`) |
 | Oh My Pi | `18.6.0` | `>=18.6.0 <18.7.0` | `~/.omp/agent/config.yml` |
 | OpenClaw | `2026.9.5` | `>=2026.9.5 <2026.10.0` | `~/.openclaw/openclaw.json` (or `$OPENCLAW_CONFIG_PATH`) |
 | Hermes | `0.21.3` | `>=0.21.3 <0.22.0` | `~/.hermes/config.yaml` (or `$HERMES_HOME`) |
+| DeepSeek Harness | `0.2.0-rc.2` | Exact only | `~/.dsh/cordis.patch.yml` (or `$DSH_HOME/cordis.patch.yml`) |
+| Goose CLI (Linux) | `1.64.0` | exact only | `${XDG_CONFIG_HOME:-~/.config}/goose/config.yaml` or `$GOOSE_PATH_ROOT/config/config.yaml` |
 
 The evidence behind every row is in the developer
 [target evidence ledger](../dev/target-evidence.md).
 
 Plan headers show the installed version when detected. An installed binary outside
-the tested range adds `(tested <range>)` and a warning; the adapter's qualified
+the tested range blocks dsh and Goose; for other agents it adds `(tested <range>)` and a warning. The adapter's qualified
 settings contract is unchanged. For edited Mango-owned OpenCode profile agents,
 `--override` lists an `override` file action and preserves edited bytes in a backup
 before replacement (unless backups were explicitly disabled). Unowned collisions
@@ -250,7 +253,10 @@ config (for example unbound `code`, `review`, or `web`), so omp's whole-snapshot
 switch does not clear them. Binding one of those names makes its config field
 managed; the binding wins over the carried value, and dropping it restores its
 prior value or removes a Mango-created slot. Re-running `mango use` refreshes
-carried values, including for overlay-only presets. Status matches the complete
+shared carried values and overlay-only presets. If existing Mango-owned global
+presets carry different values for the same unmanaged slot (such as `code`),
+each keeps its own value while that slot remains active. An edited preset still
+requires review and `--override` to record the change. Status matches the complete
 recorded snapshot, including these carried selectors; a different unmanaged
 selector is not a preset match, but remains unmanaged under normal drift rules.
 
@@ -314,6 +320,85 @@ the undo plan and explicitly use `--override` to restore its prior bytes.
   other per-agent overrides, and provider options are left alone. A per-agent
   model setting can still win over the default.
 - [Reference](../dev/agents/openclaw.md)
+
+## DeepSeek Harness (`dsh`)
+
+For a profile with `routeRef: primary`, set the following in `bindings/local.yaml`:
+
+```yaml
+routes:
+  primary:
+    provider: deepseek-official
+    transport: native
+    authentication: api-key
+    model: deepseek-flash
+    effort: high
+```
+
+For a shared route, put those five fields under `targets.dsh` instead.
+`deepseek-v4-pro` is also supported. Configure the API key in dsh itself.
+Account grants, other providers and ambiguous routes are blocked. Only `low`
+and `high` effort are qualified. Other efforts are listed as skipped; `--strict`
+blocks skips. A new overlay without an effort uses the provider default.
+
+```sh
+mango doctor --target dsh
+mango render coding --target dsh --preview --out ./dsh-preview
+mango install coding --target dsh
+```
+
+After applying the reviewed plan, use `dsh --profile headless --patch ~/.dsh/mango-coding.patch.yml`
+with your task, or use the resolved command in the plan. This is a model overlay,
+not a new plugin bundle. `--default` and `mango use` also update the home patch,
+which affects **all profiles**. Later `--patch` files can override it. Use a named
+overlay alone if the home patch has a custom model row or complex YAML.
+Mango does not install dsh plugins, instructions, skills, roles, tools or permissions.
+
+## Goose CLI
+
+Goose always reads the main settings file for this install. `GOOSE_PATH_ROOT`
+takes precedence over `XDG_CONFIG_HOME`. Check that `goose --version` prints
+`1.64.0` (the AI CLI, not the database migration command). Mango blocks a
+missing, unreadable or different version even with `--config`.
+
+For an existing `local` route, add this entry under `routes.local.targets`
+in `bindings/local.yaml`, choosing a model your local Ollama already serves:
+
+```yaml
+goose:
+  provider: ollama
+  model: qwen:7b
+  authentication: none
+  transport: native
+```
+
+Alternatively use `provider: openai` or `provider: anthropic` with
+`authentication: api-key` if you already configured that provider in Goose.
+The default `oauth` binding is rejected. Mango does not provision credentials,
+check account identity, or test model availability.
+
+```sh
+mango render default --target goose --preview --out ./goose-preview
+mango install default --target goose
+# Review the path, skipped requirements and diff; run the printed apply command.
+mango status --target goose
+mango use default --target goose
+mango undo --target goose
+```
+
+Only `GOOSE_PROVIDER` and `GOOSE_MODEL` change. Environment variables of the
+same names and `goose run --provider ... --model ...` can override them.
+`status` checks the file, not the effective session. Effort, roles, instructions,
+skills, permissions and tool policies are skipped when requested. `--strict`
+blocks on skips, including the route's effort.
+
+**Optional lean setup:** In Goose, disable all extensions except Developer,
+including Apps and Extension Manager. Omitting their keys can leave bundled
+defaults enabled. To narrow Developer further, set `available_tools: [shell,
+edit, write]` on the existing `extensions.developer` entry. The isolated
+1.64.0 probe saw 17 tools by default, 6 with Developer alone, and 4 with this
+list: Goose supplied `load_skill` separately. This is not a permission boundary.
+Mango leaves these settings alone. [Probe details](../dev/agents/goose.md).
 
 ## Hermes
 

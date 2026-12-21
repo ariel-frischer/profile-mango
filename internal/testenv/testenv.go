@@ -9,7 +9,7 @@ import (
 )
 
 // RelocationVars are cleared so documented agent and Mango relocations cannot point at real state.
-var RelocationVars = []string{"CODEX_HOME", "HERMES_HOME", "PI_CODING_AGENT_DIR", "OPENCLAW_CONFIG_PATH", "PROFILE_MANGO_HOME", "PROFILE_MANGO_STATE_DIR"}
+var RelocationVars = []string{"CODEX_HOME", "DSH_HOME", "GOOSE_PATH_ROOT", "HERMES_HOME", "PI_CODING_AGENT_DIR", "OPENCLAW_CONFIG_PATH", "PROFILE_MANGO_HOME", "PROFILE_MANGO_STATE_DIR"}
 
 // Sandbox points HOME, XDG_CONFIG_HOME and XDG_STATE_HOME at a fresh temporary directory and
 // clears relocation variables. It returns the sandbox root and a cleanup function.

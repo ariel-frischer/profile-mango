@@ -95,6 +95,8 @@ func DefaultRegistry() *Registry {
 	return NewRegistry(
 		claudeCodeAdapter{},
 		codexAdapter{},
+		dshAdapter{},
+		gooseAdapter{},
 		hermesAdapter{},
 		ohMyPiAdapter{},
 		openClawAdapter{},

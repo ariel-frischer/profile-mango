@@ -421,7 +421,11 @@ adoption/release. Ordinary YAML comments and unrelated presets stay untouched.
 Presets additionally carry unmanaged selectors from the target config, such as
 unbound code/review/web, because omp clears every omitted role. A custom binding
 owns its corresponding config field and wins over carried selectors.
-Re-apply refreshes carried selectors without owning those fields. Per-preset
+Re-apply refreshes shared carried selectors without owning those fields.
+For an active unmanaged slot with distinct selectors across owned global
+presets, each keeps its own selector. Previously bound slots are excluded
+from that comparison so release still works. An edited preset requires an
+explicit override and journal entry even if its bytes are preserved. Per-preset
 slot-prior markers preserve custom-slot release after a native preset switch,
 even when the switched route has since been removed from the bindings.
 Status keeps exact full-role equality against the hash-intact owned preset,

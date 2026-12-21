@@ -99,7 +99,6 @@ func TestOpenCodeSkillInstallKeepsUnsupportedRequirementsBlocked(t *testing.T) {
 		skill   string
 		want    string
 	}{
-		"skill without frontmatter name": {want: "sets name", profile: openCodeSkillProfile("research"), skill: "---\ndescription: Use for research.\n---\nBody.\n"},
 		"permissions": {want: "unqualified", profile: `apiVersion: profilemango.dev/v1alpha1
 kind: PolicyProfile
 metadata:

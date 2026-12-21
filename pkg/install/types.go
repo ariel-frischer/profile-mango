@@ -81,6 +81,7 @@ func (selector Target) Matches(target Target) bool {
 }
 
 type AdapterMetadata struct {
+	ExactVersion   bool   `json:"exactVersion,omitempty"`
 	Target         string `json:"target"`
 	Version        string `json:"version"`
 	AdapterVersion string `json:"adapterVersion"`

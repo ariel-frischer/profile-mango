@@ -72,11 +72,13 @@ As of 2026-09-23, the project ships the offline M0 canonical contract plus exact
   and a versioned report only into an explicit staging directory. Its Python
   build requirement, source provenance, unsafe config-inspector paths, and
   native applicability gaps remain explicit in every report.
-- An OpenCode `1.18.31` inert JSONC preview renderer plus bounded main-config
-  `model`/single-skill installation or an explicit named primary/subagent Markdown
-  definition with model and ordered instructions, pinned to immutable release,
-  source, archive and extracted-binary hashes. Exact native config, skill and
-  generated named-agent consumption were observed in isolated disposable state.
+- A [Goose CLI 1.64.0](agents/goose.md) inert YAML preview and provider/model
+  installer with isolated native config and synthetic tool-request evidence.
+- An OpenCode `2.4.5` inert JSONC preview renderer plus bounded main-config
+  `model` and skill-folder installation or a named primary/subagent Markdown
+  definition with `provider/model#effort` and ordered instructions, pinned to
+  immutable release, source, archive and extracted-binary hashes. Exact native
+  generated named-agent consumption was observed in isolated disposable state.
   Installation uses explicit or documented default paths, destination-bound consent and transactional
   safeguards, preserving unrelated JSONC and credentials. Authentication identity,
   effort, permissions, tools, plugins, MCP, full precedence, active selection,
@@ -94,7 +96,8 @@ As of 2026-09-23, the project ships the offline M0 canonical contract plus exact
   SHA-256. It is developer comparison evidence only, remains non-applicable,
   and is not a supported public target or upstream Jcode integration.
 **No full-profile production target adapter is shipped.** Only the exact subsets
-in the table below are installable. Renderers remain non-applicable for full
+in the table below and the [dsh 0.2.0-rc.2 headless model overlay](agents/dsh.md)
+are installable. Renderers remain non-applicable for full
 profiles. The ordinary core, validation, and render paths stay offline and pure.
 Installers touch only the selected configuration (explicit or documented default)
 and adjacent transaction paths. Separate opt-in native probes use disposable network-blocked state and do
@@ -114,7 +117,8 @@ supported targets. This is product intent, not a current compatibility matrix:
 | Oh My Pi | Intended MVP target variant, evaluated independently from Pi | Exact `18.6.0` role-selector, task-cap and model-preset YAML installer (isolated native storage reads, source-reviewed consumers), full startup, precedence, authentication, delivery and enforcement unverified |
 | OpenClaw | Intended MVP target | Exact `2026.9.5` model-primary/thinking-default JSON5 installer; source-native getters, agent overrides and fallback limits verified, full startup/auth/delivery/enforcement blocked |
 | Hermes | Intended MVP target | Exact `0.21.3` bounded YAML installer for model.provider, model.default, and agent.reasoning_effort; native read-only config merge qualified, full startup/auth/delivery/enforcement blocked |
-| OpenCode | Intended MVP target | Exact `1.18.31`; main model plus one owned skill or explicit named primary/subagent definition with model/effort variant/instructions; native generated-definition resolution verified, auth, main-config effort, full delivery, permissions, tools, plugins, MCP, full precedence, delegation, and enforcement remain blocked or unverified |
+| Goose CLI | Linux config target | Exact `1.64.0` main `GOOSE_PROVIDER` and `GOOSE_MODEL` only; authentication, effort, delivery and enforcement unverified |
+| OpenCode | Intended MVP target | Exact `2.4.5`; main model plus skill folders or named primary/subagent definition with `provider/model#effort`/instructions; native generated-definition resolution verified, auth, main-config effort, full delivery, permissions, tools, plugins, MCP, full precedence, delegation, and enforcement remain blocked or unverified |
 
 The **Jcode fork is experimental-only**, outside the intended supported MVP
 set and public compatibility promise. Its local observations are developer

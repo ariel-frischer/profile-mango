@@ -65,6 +65,12 @@ func RoutePreset(route profilemango.RouteBinding) (ModelPreset, error) {
 // PatchPresets changes only named Mango entries. Unmanaged selectors from
 // roleSource are carried into each snapshot because omp clears omitted roles.
 func PatchPresets(source []byte, routes map[string]profilemango.RouteBinding, roleSource []byte) (PresetPatch, error) {
+	return PatchPresetsWithCarry(source, routes, roleSource, nil)
+}
+
+// PatchPresetsWithCarry prefers preset-specific unmanaged selectors over the
+// active selector. Explicit route assignments always win.
+func PatchPresetsWithCarry(source []byte, routes map[string]profilemango.RouteBinding, roleSource []byte, local map[string]map[string]string) (PresetPatch, error) {
 	carried, err := presetCarryRoles(roleSource)
 	if err != nil {
 		return PresetPatch{}, err
@@ -82,6 +88,9 @@ func PatchPresets(source []byte, routes map[string]profilemango.RouteBinding, ro
 		}
 		for slot, selector := range carried {
 			if _, managed := preset.ModelRoles[slot]; !managed {
+				if prior, ok := local[PresetName(name)][slot]; ok {
+					selector = prior
+				}
 				preset.ModelRoles[slot] = selector
 			}
 		}

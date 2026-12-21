@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ariel-frischer/profile-mango/pkg/adapters/goose"
 	"github.com/ariel-frischer/profile-mango/pkg/profilemango"
 )
 
@@ -18,6 +19,7 @@ const (
 )
 
 var versionPattern = regexp.MustCompile(`\d+\.\d+\.\d+`)
+var releaseCandidate = regexp.MustCompile(`^\d+\.\d+\.\d+-rc\.\d+$`)
 
 // VersionRange is a half-open [Min, Below) range of numeric major.minor.patch
 // versions. CalVer year.month.patch versions compare the same way.
@@ -133,6 +135,9 @@ func CheckVersion(metadata AdapterMetadata, detection VersionDetection) (Version
 		return VersionCheck{}, err
 	}
 	check := VersionCheck{Binary: detection.Binary, Qualified: metadata.Version, Range: versionRange.String(), Status: VersionUnknown}
+	if metadata.ExactVersion {
+		check.Range = "=" + metadata.Version
+	}
 	if !detection.Found {
 		check.Status = VersionNotFound
 		return check, nil
@@ -143,7 +148,15 @@ func CheckVersion(metadata AdapterMetadata, detection VersionDetection) (Version
 	}
 	check.Detected = formatVersion(detected)
 	check.Status = VersionOutOfRange
-	if versionRange.Contains(detected) {
+	if metadata.ExactVersion {
+		output := strings.TrimSpace(detection.Output)
+		if releaseCandidate.MatchString(output) {
+			check.Detected = output
+		}
+		if output == metadata.Version {
+			check.Status = VersionInRange
+		}
+	} else if versionRange.Contains(detected) && (metadata.Target != goose.TargetName || strings.TrimSpace(detection.Output) == metadata.Version) {
 		check.Status = VersionInRange
 	}
 	return check, nil
@@ -151,7 +164,7 @@ func CheckVersion(metadata AdapterMetadata, detection VersionDetection) (Version
 
 // attachVersionCheck records the installed agent version after adapter and
 // conflict checks, before manifest serialization. Missing, unreadable, or
-// out-of-range versions add a warning without blocking installation.
+// out-of-range versions warn unless the adapter requires an exact match.
 func attachVersionCheck(targetPlan *TargetPlan, detect VersionDetector) {
 	if detect == nil {
 		return
@@ -162,6 +175,9 @@ func attachVersionCheck(targetPlan *TargetPlan, detect VersionDetector) {
 		return
 	}
 	targetPlan.VersionCheck = &check
+	if targetPlan.Metadata.ExactVersion || targetPlan.Target.Name == goose.TargetName {
+		return
+	}
 	if message := versionWarning(check); message != "" {
 		targetPlan.Diagnostics.Add(profilemango.SeverityWarning, "install.version_"+strings.ReplaceAll(check.Status, "-", "_"), "target", message, 0, 0)
 	}

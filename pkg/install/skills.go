@@ -29,11 +29,9 @@ const maxListedFiles = 10
 // skillBundle is one loaded skill folder: every regular file beneath the folder of a
 // skills entry's SKILL.md, with its installed mode.
 type skillBundle struct {
-	Name string // folder name the agents see
-	Dir  string // package-relative folder, e.g. skills/review
-	// HasName reports whether the SKILL.md frontmatter sets name.
-	HasName bool
-	Files   []skillBundleFile
+	Name  string // folder name the agents see
+	Dir   string // package-relative folder, e.g. skills/review
+	Files []skillBundleFile
 }
 
 // skillBundleFile is one file of a skill folder.
@@ -52,11 +50,6 @@ type skillInstaller interface {
 	SkillSkipReason(agent AgentDestination, setsDefault bool) string
 	// SkillRoot is the directory holding one folder per skill for the config at configPath.
 	SkillRoot(configPath string, env PathEnv) (string, error)
-}
-
-// skillChecker lets a target reject a skill folder its agent would not load.
-type skillChecker interface {
-	CheckSkill(bundle skillBundle) error
 }
 
 // skillRootWarner lets a target warn when its skill root is not discovered natively.
@@ -197,11 +190,9 @@ func checkSkillBundle(bundle *skillBundle, ref profilemango.SkillRef, tree []pro
 	if !found {
 		return fmt.Errorf("skill %s has no %s", bundle.Dir, profilemango.SkillFile)
 	}
-	name, err := profilemango.ValidateSkillDocument(bundle.Name, document)
-	if err != nil {
+	if _, err := profilemango.ValidateSkillDocument(bundle.Name, document); err != nil {
 		return fmt.Errorf("skill %s: %w", bundle.Dir, err)
 	}
-	bundle.HasName = name != ""
 	if ref.Source == nil {
 		return nil
 	}
@@ -263,11 +254,6 @@ func addSkillPatches(adapter Adapter, request Request, target TargetRequest, loa
 		return fmt.Sprintf("resolve skill folder: %v", err), "install.skill_root_unresolved"
 	}
 	for _, bundle := range loaded.Skills {
-		if checker, ok := adapter.(skillChecker); ok {
-			if err := checker.CheckSkill(bundle); err != nil {
-				return err.Error(), "install.skill_unsupported"
-			}
-		}
 		targetPlan.Skills = append(targetPlan.Skills, bundle.Name)
 	}
 	label := func(path string) string { return relativeOwnedPath(configPath, path, request.Env) }

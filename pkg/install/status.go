@@ -293,8 +293,17 @@ func sourceState(request StatusRequest, registry *Registry, status *TargetStatus
 		status.Source, status.SourceReason = SourceUnknown, "no profile home to compare against"
 		return
 	}
+	var detect VersionDetector
+	if check := status.VersionCheck; check != nil && check.Status == VersionInRange {
+		if adapter, ok := registry.Lookup(status.Target); ok && adapter.Metadata().ExactVersion {
+			detect = func(Target) VersionDetection {
+				return VersionDetection{Binary: check.Binary, Found: true, Output: check.Detected}
+			}
+		}
+	}
 	plan, err := BuildPlan(Request{
-		ProfileName: status.Profile, ProfilesRoot: request.ProfilesRoot, ResourceRoot: request.ResourceRoot,
+		DetectVersion: detect,
+		ProfileName:   status.Profile, ProfilesRoot: request.ProfilesRoot, ResourceRoot: request.ResourceRoot,
 		BindingsPath: request.BindingsPath, Registry: registry, Env: request.Env, Backup: true, Override: true,
 		Default: status.ownsConfig, Release: true, StateDir: request.StateDir,
 		Targets: []TargetRequest{{Target: status.Target, ConfigPath: status.ConfigPath}},

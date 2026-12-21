@@ -30,6 +30,10 @@ func ApplyPlan(plan Plan, options ApplyOptions) (ApplyReport, error) {
 		if len(target.checks) == 0 {
 			continue
 		}
+		if missingGooseVersion(target) {
+			err := fmt.Errorf("applying Goose settings requires a verified Goose CLI version")
+			return preflightApplyReport(plan, err, target.Target.String()), err
+		}
 		if err := installfs.Preflight(target.checks); err != nil {
 			cause := fmt.Errorf("preflight %s: %w", target.Target.String(), err)
 			return preflightApplyReport(plan, cause, target.Target.String()), cause

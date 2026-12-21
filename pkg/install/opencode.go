@@ -13,7 +13,7 @@ type openCodeAdapter struct{}
 
 const openCodeSkillsPathOwnership = "opencode.skills.paths.profile-mango"
 
-// openCodeReservedAgentNames are OpenCode 1.18.31 built-in agents a named definition cannot reuse.
+// openCodeReservedAgentNames are OpenCode 2.4.5 built-in agents a named definition cannot reuse.
 var openCodeReservedAgentNames = []string{"build", "plan", "general", "explore", "compaction", "title", "summary"}
 
 func (openCodeAdapter) Metadata() AdapterMetadata {
@@ -24,7 +24,7 @@ func (openCodeAdapter) Metadata() AdapterMetadata {
 		EvidenceSHA256: opencode.EvidenceSHA256,
 		Installable:    true,
 		Status:         StatusReady,
-		Reason:         "an install without --agent writes a Mango-owned primary agent definition (model and instructions) to agents/<profile>.md beside the config, prints its use-it command, and leaves the main config untouched unless --default, which also writes the exact top-level model field into that main config and the profile's skill folders to skills/<name>/ beside it; an explicit --agent opencode@1.18.31=primary:name or subagent:name writes the same kind of definition at an explicit --config path instead",
+		Reason:         "an install without --agent writes a Mango-owned primary agent definition (model and instructions) to agents/<profile>.md beside the config, prints its use-it command, and leaves the main config untouched unless --default, which also writes the exact top-level model field into that main config and the profile's skill folders to skills/<name>/ beside it; an explicit --agent opencode@" + opencode.TargetVersion + "=primary:name or subagent:name writes the same kind of definition at an explicit --config path instead",
 	}
 }
 
@@ -156,7 +156,7 @@ func releaseOpenCodeLegacySkill(input AdapterInput, patch *Patch) error {
 	return nil
 }
 
-// NamedProfileFile is the Mango-owned OpenCode 1.18.31 primary agent definition that
+// NamedProfileFile is the Mango-owned OpenCode 2.4.5 primary agent definition that
 // `opencode --agent <name>` selects.
 func (openCodeAdapter) NamedProfileFile(name string) (string, error) {
 	if !validOpenCodeAgentName(name) {
@@ -242,17 +242,8 @@ func (adapter openCodeAdapter) SkillSkipReason(agent AgentDestination, setsDefau
 	return defaultSkillSkipReason(adapter, agent, setsDefault)
 }
 
-// SkillRoot is <config dir>/skills: OpenCode 1.18.31 scans {skill,skills}/**/SKILL.md in
-// every config directory, including its global config directory.
+// SkillRoot is <config dir>/skills: OpenCode 2.4.5 scans <config dir>/skills for
+// <id>/SKILL.md (packages/core/src/config/plugin/skill.ts); the folder name is the skill ID.
 func (openCodeAdapter) SkillRoot(configPath string, _ PathEnv) (string, error) {
 	return configSkillRoot(configPath)
-}
-
-// CheckSkill rejects a skill whose SKILL.md sets no frontmatter name: OpenCode 1.18.31
-// skips such a skill.
-func (openCodeAdapter) CheckSkill(bundle skillBundle) error {
-	if !bundle.HasName {
-		return fmt.Errorf("OpenCode 1.18.31 loads only skills whose SKILL.md frontmatter sets name; add \"name: %s\" to %s/SKILL.md", bundle.Name, bundle.Dir)
-	}
-	return nil
 }

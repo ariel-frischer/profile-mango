@@ -34,6 +34,7 @@
         "adapterVersion": {"type": "string"},
         "evidenceSHA256": {"type": "string"},
         "compatibleRange": {"type": "string"},
+        "exactVersion": {"type": "boolean"},
         "installable": {"type": "boolean"},
         "status": {"type": "string"},
         "reason": {"type": "string"}
@@ -133,8 +134,8 @@
       "properties": {
         "binary": {"type": "string"},
         "qualified": {"type": "string"},
-        "range": {"type": "string", "pattern": "^>=[0-9]+\\.[0-9]+\\.[0-9]+ <[0-9]+\\.[0-9]+\\.[0-9]+$"},
-        "detected": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "range": {"type": "string", "pattern": "^(>=[0-9]+\\.[0-9]+\\.[0-9]+ <[0-9]+\\.[0-9]+\\.[0-9]+|=[0-9]+\\.[0-9]+\\.[0-9]+-rc\\.[0-9]+)$"},
+        "detected": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)?$"},
         "status": {"enum": ["in-range", "out-of-range", "not-found", "unknown"]}
       }
     }

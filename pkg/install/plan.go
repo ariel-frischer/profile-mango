@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ariel-frischer/profile-mango/internal/installfs"
+	"github.com/ariel-frischer/profile-mango/pkg/adapters/opencode"
 	"github.com/ariel-frischer/profile-mango/pkg/profilemango"
 	"github.com/ariel-frischer/profile-mango/pkg/render"
 )
@@ -346,6 +347,12 @@ func planTarget(request Request, registry *Registry, targetRequest TargetRequest
 		return targetPlan
 	}
 	attachVersionCheck(&targetPlan, request.DetectVersion)
+	if metadata.ExactVersion && (targetPlan.VersionCheck == nil || targetPlan.VersionCheck.Status != VersionInRange) {
+		return blockedTargetPlan(targetPlan, "requires an installed command reporting exactly "+metadata.Version, "install.version_exact_required")
+	}
+	if request.DetectVersion != nil && missingGooseVersion(targetPlan) {
+		return blockedTargetPlan(targetPlan, "requires the exact qualified Goose CLI on PATH (not the migration tool)", "goose.version.unqualified")
+	}
 	recordedProfile := request.ProfileName
 	// A separate named install adds ownership without selecting a new default.
 	if manifestSnapshot.Exists && targetPlan.Install != nil && targetPlan.Install.Mode == InstallModeNamedProfile && !targetPlan.Install.SetsDefault && namedFile.Path != "" {
@@ -418,6 +425,14 @@ func planFiles(request Request, target TargetRequest, patch Patch, ownership Man
 		}
 		ownedHash, owned := ownedBaseline(file, ownership, path, before, planned)
 		action, conflict := fileAction(request, (patch.OverrideAllowed || file.Adoptable) && !file.NoOverride, before, ownedHash, owned, afterHash, file.Delete)
+		if action == ActionNoop && file.LiveFields && target.Target.Name == "oh-my-pi" && editedOhMyPiPreset(ownership, path, planned) {
+			// The changed ownership hash needs a journal entry for undo.
+			action, conflict = ActionUpdate, true
+			if request.Override && patch.OverrideAllowed && !file.NoOverride {
+				action, conflict = ActionOverride, false
+				targetPlan.Diagnostics.Add(profilemango.SeverityWarning, "ohmypi.install.adopt_presets", "config.modelPresets", "back up and re-record the edited presets, keeping their selectors", 0, 0)
+			}
+		}
 		if file.Release && action == ActionUpdate && !conflict {
 			action = ActionRestore
 		}
@@ -792,8 +807,8 @@ func validateAgentDestination(target TargetRequest) error {
 	if target.Agent.Empty() {
 		return nil
 	}
-	if target.Target != (Target{Name: "opencode", Version: "1.18.31"}) {
-		return fmt.Errorf("named agents require exact opencode@1.18.31")
+	if target.Target != (Target{Name: opencode.TargetName, Version: opencode.TargetVersion}) {
+		return fmt.Errorf("named agents require exact opencode@%s", opencode.TargetVersion)
 	}
 	if target.Agent.Mode != "primary" && target.Agent.Mode != "subagent" {
 		return fmt.Errorf("agent mode must be primary or subagent")

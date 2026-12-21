@@ -1,6 +1,16 @@
 project: profile-mango
 versions:
     unreleased: {}
+    0.5.0:
+        date: 2026-12-21
+        changed:
+            - 'Breaking: OpenCode now requires 2.4.5 (V2). Upgrade from 1.18.31 before applying a profile. Agent and role files use `model: provider/model#effort` instead of a separate `variant` line. Skills can use their folder name, and Mango preserves the top-level `skills` array.'
+        added:
+            - '`mango brief <profile> --role <name> [--project <label>]` prints a one-shot launch brief offline without installing subagents or changing models. Go callers can use `profilemango.LaunchBrief`.'
+            - '`--target dsh` previews and installs DeepSeek Harness 0.2.0-rc.2 headless model overlays with low or high reasoning effort.'
+            - '`--target goose` switches the provider and model for Goose CLI 1.64.0 on Linux, with preview, drift detection and undo.'
+        fixed:
+            - Oh My Pi now preserves distinct `code` selectors in global presets when you update profile instructions.
     0.4.0:
         date: 2026-10-08
         added:

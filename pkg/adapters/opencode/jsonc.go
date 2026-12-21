@@ -58,6 +58,9 @@ func PatchSkillsJSONC(data []byte, paths []string) (JSONCSkillsPatch, error) {
 	if err != nil {
 		return JSONCSkillsPatch{}, err
 	}
+	if scanner.skillsArray {
+		return JSONCSkillsPatch{}, fmt.Errorf("OpenCode V2 top-level skills array is not managed by profile-mango")
+	}
 	if scanner.skills == nil {
 		content := insertAt(data, scanner.rootOpen+1, topLevelSkills(desired)+topLevelSeparator(scanner))
 		return JSONCSkillsPatch{Content: content, After: desired, Added: desired, Inserted: true}, nil
@@ -232,14 +235,17 @@ type skillsObjectSpan struct {
 }
 
 type jsoncScanner struct {
-	data      []byte
-	pos       int
-	rootOpen  int
-	firstKey  int
-	model     *modelSpan
-	skills    *skillsObjectSpan
-	triviaErr error
-	depth     int
+	data     []byte
+	pos      int
+	rootOpen int
+	firstKey int
+	model    *modelSpan
+	skills   *skillsObjectSpan
+	// skillsArray marks the OpenCode V2 top-level skills array, which carries no
+	// profile-mango-owned V1 skills.paths entry and is preserved as written.
+	skillsArray bool
+	triviaErr   error
+	depth       int
 }
 
 func newJSONCScanner(data []byte) (*jsoncScanner, error) {
@@ -346,6 +352,10 @@ func (scanner *jsoncScanner) parseObjectEntry(top bool, keys map[string]struct{}
 
 func (scanner *jsoncScanner) parseObjectValue(top bool, key string) error {
 	if top && key == "skills" {
+		if scanner.pos < len(scanner.data) && scanner.data[scanner.pos] == '[' {
+			scanner.skillsArray = true
+			return scanner.parseValue()
+		}
 		return scanner.parseSkillsObject()
 	}
 	if !top || key != "model" {

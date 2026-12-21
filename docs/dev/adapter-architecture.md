@@ -64,7 +64,7 @@ canonical digest before they are staged.
 ## Current target boundary
 
 Claude Code `2.1.278`, Codex `0.157.1`, Pi `0.87.1`, Oh My Pi `18.4.6`,
-OpenClaw `2026.9.5`, Hermes Agent `0.21.3`, and OpenCode `1.18.31` each have deterministic inert
+OpenClaw `2026.9.5`, Hermes Agent `0.21.3`, and OpenCode `2.4.5` each have deterministic inert
 preview renderers. the Jcode fork `jcode v0.83.909-dev (ca8017a3a)`
 also has a deterministic inert TOML renderer under the explicit target identity
 `jcode-fork`, but it is experimental-only and not publicly supported. Claude Code emits a documentation-context JSON `model`
@@ -75,16 +75,16 @@ for the default role and each bound route role. OpenClaw uses source-grounded JS
 for `agents.defaults.model.primary`, an explicit empty fallback list, and
 `agents.defaults.thinkingDefault`. Hermes uses source-grounded YAML fields for
 `model.provider`, `model.default`, and `agent.reasoning_effort`. OpenCode emits only
-the exact-release JSONC `model` field in `provider/model` form. The exact `1.18.31`
-binary accepted the corrected candidate and emitted it in merged configuration;
-full precedence/provenance, effort, authentication, delivery, and enforcement
+the exact-release JSONC `model` field in `provider/model` form; named agent
+definitions carry effort as `provider/model#variant`. Full precedence/provenance,
+main-config effort, authentication, delivery, and enforcement
 remain blocked. The renderers do not install output into a production target,
 read a target home, access credentials, start a session, call a provider, or use
 a network connection. The separate OpenCode developer probe is explicit,
 network-blocked, scratch-only, non-TUI, and restores its independent backup.
 The shared install engine supports lossless application of the OpenCode top-level
-`model` field and optionally one `SKILL.md` plus `skills.paths` at one explicit
-path, with destination-bound consent and transactional backups/recovery tested
+`model` field, skill folders under `<config dir>/skills`, and named agent
+definitions, with destination-bound consent and transactional backups/recovery tested
 against disposable state. `FilePatch.NoOverride` protects skill resources from
 unowned or externally edited replacement even when config override is approved.
 Directory-wide native skill discovery is not an exclusive allowlist.

@@ -86,7 +86,7 @@ func TestUndoRejectsMultiApplyBeforeMutation(t *testing.T) {
 
 func TestResolvedSelectorAliasesDeduplicate(t *testing.T) {
 	undo, err := resolvedUndoTargets([]string{"codex", "codex@0.157.1", "opencode"})
-	if err != nil || strings.Join(undo, ",") != "codex@0.157.1,opencode@1.18.31" {
+	if err != nil || strings.Join(undo, ",") != "codex@0.157.1,opencode@2.4.5" {
 		t.Fatalf("undo targets=%v error=%v", undo, err)
 	}
 	render, err := resolvedRenderTargets([]string{"codex", "codex@0.157.1"}, "")

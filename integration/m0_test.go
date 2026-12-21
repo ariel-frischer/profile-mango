@@ -51,7 +51,7 @@ func testInstalledRenderPreviews(t *testing.T, binary, repoRoot, fixtures, bindi
 		"pi":          {version: "0.87.1", candidate: "preview/route-only.settings.json.preview", blocker: "pi.config.acceptance_unverified", evidenceHash: "1423ee3c61e7c96464e1cbf3c8dc24d3056cb3410995c3671a98c3ecc527540f"},
 		"oh-my-pi":    {version: "18.6.0", candidate: "preview/route-only.config.yml.preview", blocker: "ohmypi.config.inspector_unsafe", evidenceHash: "2fcbf1a46b27ad7c631bb210abaa217dc092a6e629a74f977a8bde07b59c6d24"},
 		"openclaw":    {version: "2026.9.5", candidate: "preview/route-only.config.json5.preview", blocker: "openclaw.config.inspector_unsafe", evidenceHash: "0e15e679795134cf7d488302f2bdaf0682ad4413e19a7f5c6cc22584f03d02a4"},
-		"opencode":    {version: "1.18.31", candidate: "preview/route-only.opencode.jsonc.preview", blocker: "opencode.runtime.enforcement_unverified", evidenceHash: "76f69fe27ec2b44e23fa1749029e7c012eb7e975a0f0c7819e9458198dfd3896"},
+		"opencode":    {version: "2.4.5", candidate: "preview/route-only.opencode.jsonc.preview", blocker: "opencode.runtime.enforcement_unverified", evidenceHash: "053bcf461a4a9e9fdaa61a78e3b184689da1dbf91bded696b6dc29cd4843a20f"},
 		"hermes":      {version: "0.21.3", candidate: "preview/route-only.config.yaml.preview", blocker: "hermes.config.inspector_unsafe", evidenceHash: "71f2db39a64fbba282e3bd3be4b0f7b935585948a59a368d61deeec0f0827c47"},
 		"jcode-fork":  {version: "0.83.909-dev (ca8017a3a)", candidate: "preview/route-only.config.toml.preview", blocker: "jcodefork.experimental_only", evidenceHash: "392ecafbb9ec20f49e78cf556a8a8bcb9040c54f2f92db7d6e112c0cf70ea992"},
 	}
@@ -166,6 +166,8 @@ func cleanInstallEnv(t *testing.T, root string) []string {
 		"PROFILE_MANGO_STATE_DIR=" + workflowStateDir(root),
 		"CODEX_HOME=",
 		"HERMES_HOME=",
+		"DSH_HOME=",
+		"GOOSE_PATH_ROOT=",
 		"PI_CODING_AGENT_DIR=",
 		"OPENCLAW_CONFIG_PATH=",
 		"GOCACHE=" + filepath.Join(root, "cache"),

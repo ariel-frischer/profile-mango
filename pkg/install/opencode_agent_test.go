@@ -62,7 +62,7 @@ func TestNamedOpenCodeAgentPlanApplyAndReapply(t *testing.T) {
 				t.Fatal(err)
 			}
 			text := string(content)
-			if !strings.Contains(text, "mode: "+mode) || !strings.Contains(text, `model: "openai/gpt-5.6"`) || strings.Index(text, "First directive.") > strings.Index(text, "Second directive.") {
+			if !strings.Contains(text, "mode: "+mode) || !strings.Contains(text, `model: "openai/gpt-5.6#high"`) || strings.Index(text, "First directive.") > strings.Index(text, "Second directive.") {
 				t.Fatalf("definition: %s", text)
 			}
 			if _, err := os.Stat(filepath.Join(root, "target", "opencode.jsonc")); !os.IsNotExist(err) {

@@ -17,6 +17,8 @@ import (
 
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/claudecode"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/codex"
+	"github.com/ariel-frischer/profile-mango/pkg/adapters/dsh"
+	"github.com/ariel-frischer/profile-mango/pkg/adapters/goose"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/hermes"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/jcodefork"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/ohmypi"
@@ -46,7 +48,9 @@ var doctorProbeTimeout = 3 * time.Second
 var doctorBinaryNames = map[string]string{
 	claudecode.TargetName: "claude",
 	codex.TargetName:      "codex",
+	goose.TargetName:      "goose",
 	hermes.TargetName:     "hermes",
+	dsh.TargetName:        "dsh",
 	ohmypi.TargetName:     "omp",
 	openclaw.TargetName:   "openclaw",
 	opencode.TargetName:   "opencode",
@@ -174,7 +178,7 @@ func doctorTargets(registry *install.Registry, experimental bool) []install.Targ
 	return result
 }
 
-func checkDoctorTarget(registry *install.Registry, target install.Target, planFor func(install.Target) (string, string)) doctorTarget {
+func checkDoctorTarget(registry *install.Registry, target install.Target, planFor func(install.Target, install.VersionDetection) (string, string)) doctorTarget {
 	result := doctorTarget{Target: target.String(), QualifiedVersion: target.Version}
 	detection := detectAgentVersion(target)
 	result.Binary, result.BinaryFound = detection.Binary, detection.Found
@@ -193,6 +197,9 @@ func checkDoctorTarget(registry *install.Registry, target install.Target, planFo
 	if check, err := install.CheckVersion(metadata, detection); err == nil {
 		result.CompatibleRange = check.Range
 		result.InRange = check.Status == install.VersionInRange
+		if metadata.ExactVersion {
+			result.VersionMatch = result.InRange
+		}
 	}
 	env := install.OSPathEnv()
 	configPath, err := registry.DefaultConfigPath(target, env)
@@ -202,7 +209,10 @@ func checkDoctorTarget(registry *install.Registry, target install.Target, planFo
 		result.ConfigPath = configPath
 		result.ConfigExists = env.Exists(configPath)
 	}
-	result.PlanStatus, result.PlanReason = planFor(target)
+	result.PlanStatus, result.PlanReason = planFor(target, detection)
+	if target.Name == goose.TargetName && !result.InRange {
+		result.PlanStatus, result.PlanReason = install.StatusBlocked, "requires exact Goose CLI "+goose.TargetVersion
+	}
 	return result
 }
 
@@ -304,14 +314,17 @@ func (w *doctorCapBuffer) Write(data []byte) (int, error) {
 // resolved profile home for every target. It plans with the same request a
 // default "mango install --target <agent>" builds, so doctor and install share
 // one readiness verdict. It only ever calls the read-only install.BuildPlan.
-func doctorPlanner(registry *install.Registry, profileName string) func(install.Target) (string, string) {
+func doctorPlanner(registry *install.Registry, profileName string) func(install.Target, install.VersionDetection) (string, string) {
 	paths, err := resolveInstallPaths(installOptions{})
 	if err != nil {
 		reason := fmt.Sprintf("resolve profile home: %v", err)
-		return func(install.Target) (string, string) { return install.StatusUnavailable, reason }
+		return func(install.Target, install.VersionDetection) (string, string) {
+			return install.StatusUnavailable, reason
+		}
 	}
-	return func(target install.Target) (string, string) {
+	return func(target install.Target, detection install.VersionDetection) (string, string) {
 		request := installPlanRequest(profileName, paths, []install.TargetRequest{{Target: target}}, installOptions{}, registry)
+		request.DetectVersion = func(install.Target) install.VersionDetection { return detection }
 		plan, err := install.BuildPlan(request)
 		if err != nil {
 			return install.StatusUnavailable, err.Error()

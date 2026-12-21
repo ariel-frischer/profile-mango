@@ -30,6 +30,7 @@ func init() {
 	rootCmd.AddCommand(newHomeCmd())
 	rootCmd.AddCommand(newInitCmd())
 	rootCmd.AddCommand(newValidateCmd())
+	rootCmd.AddCommand(newBriefCmd())
 	rootCmd.AddCommand(newAgentsCmd())
 	rootCmd.AddCommand(newRenderCmd())
 	rootCmd.AddCommand(newInstallCmd())

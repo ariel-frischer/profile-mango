@@ -1,0 +1,11 @@
+routes:
+  primary:
+    provider: openai
+    model: gpt-5.6
+    effort: high
+    targets:
+      dsh:
+        provider: deepseek-official
+        authentication: api-key
+        transport: native
+        model: deepseek-v4-pro

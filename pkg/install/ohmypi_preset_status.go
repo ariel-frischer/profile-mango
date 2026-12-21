@@ -70,6 +70,19 @@ func ownedOhMyPiPresetHashes(entry ManifestFile) ([]string, map[string]string) {
 	return names, hashes
 }
 
+// Retaining a preset-specific selector may leave config.yml byte-identical.
+// Its changed snapshot still needs explicit consent before updating ownership.
+func editedOhMyPiPreset(ownership Manifest, path string, fields map[string]FieldChange) bool {
+	entry, _ := manifestEntry(ownership, path)
+	_, hashes := ownedOhMyPiPresetHashes(entry)
+	for key, hash := range hashes {
+		if field, ok := fields[key]; ok && installfs.Hash([]byte(field.Before)) != hash {
+			return true
+		}
+	}
+	return false
+}
+
 func ohMyPiPresetRouteName(name string) string {
 	route, _ := strings.CutPrefix(name, "mango-")
 	var decoded strings.Builder

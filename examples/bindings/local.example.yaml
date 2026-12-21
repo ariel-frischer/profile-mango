@@ -13,8 +13,17 @@ routes:
       claude-code:
         provider: anthropic
         model: claude-sonnet-5
+      dsh:
+        provider: deepseek-official
+        authentication: api-key
+        model: deepseek-flash
       opencode:
         model: gpt-6-luna
+      # Goose CLI 1.64.0: use an already configured local Ollama model.
+      goose:
+        provider: ollama
+        authentication: none
+        model: qwen:7b
     # `roles` is optional: names match ^[a-z][a-z0-9-]{0,62}$ except default.
     # Profile definitions generate subagent files (Codex, OpenCode, Claude Code,
     # Oh My Pi). Binding-only roles set Oh My Pi modelRoles without agent files.

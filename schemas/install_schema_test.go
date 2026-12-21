@@ -15,6 +15,11 @@ func TestInstallSchemasAcceptAndRejectBoundedContracts(t *testing.T) {
 		valid   string
 		invalid string
 	}{
+		"exact dsh prerelease": {
+			schema:  "install-plan.schema.json",
+			valid:   `{"apiVersion":"profilemango.dev/install-plan/v1alpha1","kind":"InstallPlan","planID":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","profile":"coding","status":"ready","backup":true,"override":false,"inputSHA256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","targets":[{"target":{"name":"dsh","version":"0.2.0-rc.2"},"metadata":{"target":"dsh","version":"0.2.0-rc.2","exactVersion":true,"adapterVersion":"profilemango.dev/dsh/v1alpha1","installable":true,"status":"ready","reason":"synthetic"},"status":"ready","versionCheck":{"binary":"dsh","qualified":"0.2.0-rc.2","range":"=0.2.0-rc.2","detected":"0.2.0-rc.2","status":"in-range"}}]}`,
+			invalid: `{"apiVersion":"profilemango.dev/install-plan/v1alpha1","kind":"InstallPlan","planID":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","profile":"coding","status":"ready","backup":true,"override":false,"inputSHA256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","targets":[{"target":{"name":"dsh","version":"0.2.0-rc.2"},"metadata":{"target":"dsh","version":"0.2.0-rc.2","exactVersion":true,"adapterVersion":"profilemango.dev/dsh/v1alpha1","installable":true,"status":"ready","reason":"synthetic"},"status":"ready","versionCheck":{"binary":"dsh","qualified":"0.2.0-rc.2","range":"=0.2.0-rc.*","detected":"0.2.0-rc.2","status":"in-range"}}]}`,
+		},
 		"plan": {
 			schema:  "install-plan.schema.json",
 			valid:   `{"apiVersion":"profilemango.dev/install-plan/v1alpha1","kind":"InstallPlan","planID":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","profile":"route-only","status":"blocked","backup":true,"override":false,"inputSHA256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","targets":[{"target":{"name":"codex","version":"0.157.1"},"metadata":{"target":"codex","version":"0.157.1","adapterVersion":"profilemango.dev/codex/v1alpha1","evidenceSHA256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","installable":false,"status":"blocked","reason":"production target installation is blocked"},"status":"blocked"}]}`,

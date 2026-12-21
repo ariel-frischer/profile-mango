@@ -29,6 +29,10 @@ require_cmd() {
 }
 
 echo "==> Pre-flight checks..."
+if [[ -e private/public-files.txt ]] || git remote get-url origin 2>/dev/null | grep -qi 'gitlab\.com'; then
+  echo "Error: never release from the private repository. Use make export-public and review the GitHub-only checkout."
+  exit 1
+fi
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "Error: working tree is dirty"
   exit 1

@@ -9,6 +9,8 @@ import (
 	"github.com/ariel-frischer/profile-mango/internal/staging"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/claudecode"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/codex"
+	"github.com/ariel-frischer/profile-mango/pkg/adapters/dsh"
+	"github.com/ariel-frischer/profile-mango/pkg/adapters/goose"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/hermes"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/jcodefork"
 	"github.com/ariel-frischer/profile-mango/pkg/adapters/ohmypi"
@@ -42,6 +44,10 @@ type renderAdapter struct {
 
 func renderAdapterFor(name string) (renderAdapter, bool) {
 	switch name {
+	case dsh.TargetName:
+		return renderAdapter{evidenceSHA256: dsh.EvidenceSHA256, newResult: dsh.NewResult, render: dsh.Render}, true
+	case goose.TargetName:
+		return renderAdapter{evidenceSHA256: goose.EvidenceSHA256, newResult: goose.NewResult, render: goose.Render}, true
 	case claudecode.TargetName:
 		return renderAdapter{
 			evidenceSHA256: claudecode.EvidenceSHA256,
@@ -143,7 +149,7 @@ func newRenderCmd() *cobra.Command {
 	cmd.Flags().StringVar(&options.profiles, "profiles", "", "profile repository root (defaults to <home>/profiles)")
 	cmd.Flags().StringVar(&options.resourceRoot, "resource-root", "", "resource package root (defaults to <home>)")
 	cmd.Flags().StringVar(&options.bindings, "bindings", "", "local route bindings file (defaults to <home>/bindings/local.yaml)")
-	cmd.Flags().StringArrayVarP(&options.targets, "target", "t", nil, "target[@version], comma-separated or repeated; render accepts exactly one (claude-code, codex, pi, oh-my-pi, openclaw, hermes, or opencode)")
+	cmd.Flags().StringArrayVarP(&options.targets, "target", "t", nil, "target[@version], comma-separated or repeated; render accepts exactly one (claude-code, codex, dsh, goose, pi, oh-my-pi, openclaw, hermes, or opencode)")
 	cmd.Flags().StringVar(&options.targetVersion, "target-version", "", "exact target version")
 	cmd.Flags().StringVar(&options.out, "out", "", "new directory to write preview files into")
 	cmd.Flags().BoolVar(&options.preview, "preview", false, "write preview files even if the target isn't fully supported yet")
@@ -347,21 +353,27 @@ func validateRenderOptions(options renderOptions) error {
 }
 
 func loadSelectedProfiles(root, name string) (map[string]profilemango.PolicyProfile, profilemango.Diagnostics) {
+	return readSelectedProfiles(name, func(path string) ([]byte, error) {
+		return os.ReadFile(filepath.Join(root, path))
+	})
+}
+
+func readSelectedProfiles(name string, read func(string) ([]byte, error)) (map[string]profilemango.PolicyProfile, profilemango.Diagnostics) {
 	profiles := make(map[string]profilemango.PolicyProfile)
 	var diagnostics profilemango.Diagnostics
 	if !safeProfileName(name) {
 		diagnostics.Add(profilemango.SeverityError, "repository.profile_name_invalid", "profile", "profile name must be a simple name", 0, 0)
 		return profiles, diagnostics
 	}
-	loadProfileChain(root, name, profiles, &diagnostics)
+	loadProfileChain(read, name, profiles, &diagnostics)
 	return profiles, diagnostics.Sorted()
 }
 
-func loadProfileChain(root, name string, profiles map[string]profilemango.PolicyProfile, diagnostics *profilemango.Diagnostics) {
+func loadProfileChain(read func(string) ([]byte, error), name string, profiles map[string]profilemango.PolicyProfile, diagnostics *profilemango.Diagnostics) {
 	if _, found := profiles[name]; found || !safeProfileName(name) {
 		return
 	}
-	data, err := os.ReadFile(filepath.Join(root, name, "profile.yaml"))
+	data, err := read(filepath.Join(name, "profile.yaml"))
 	if err != nil {
 		if os.IsNotExist(err) && len(profiles) > 0 {
 			return
@@ -376,7 +388,7 @@ func loadProfileChain(root, name string, profiles map[string]profilemango.Policy
 	}
 	profiles[name] = profile
 	if profile.Extends != "" {
-		loadProfileChain(root, profile.Extends, profiles, diagnostics)
+		loadProfileChain(read, profile.Extends, profiles, diagnostics)
 	}
 }
 

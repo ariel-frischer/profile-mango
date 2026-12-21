@@ -171,7 +171,7 @@ exist.
 
 ### `roles`
 
-`roles` describes subagents by name. Names must match
+`roles` describes portable roles by name. Names must match
 `^[a-z][a-z0-9-]{0,62}$`; `default` is reserved for the route's own model.
 Custom names such as `coder` and `reviewer` are accepted. These semantic names
 also have established target mappings:
@@ -193,7 +193,12 @@ roles:
 
 Each role needs a non-empty `description`. `instructions` is optional and must
 be a path under the package root. Invalid names fail with their path and the
-identifier grammar. The model for each role comes from the route's `roles` in
+identifier grammar. The Go function `profilemango.LaunchBrief` combines the
+resolved profile's `instructions.append` in order, the selected role's description
+and its optional instruction text. It reads only those resources, without
+expanding route placeholders or applying permissions.
+
+For installed subagents, the model for each role comes from the route's `roles` in
 the bindings file.
 
 When the profile is an agent's default (`install --default` or `mango use`),
@@ -211,7 +216,7 @@ The file body is the role's `instructions`, or its description. Mango owns each
 file: an existing one is backed up and adopted, `mango use` removes or restores
 files the next profile lacks, and `undo` restores the originals. A named-only
 install lists the roles as `role-definitions` under "not installed for this
-agent", because subagent files are global. Pi, Hermes, and OpenClaw always
+agent", because subagent files are global. Pi, Goose, Hermes, and OpenClaw always
 skip them. `install --strict` blocks skipped roles.
 
 **Binding-only roles (Oh My Pi):** to set model selectors without generating
@@ -253,7 +258,7 @@ create-only backup, an edited file shows as `edited` with kind `agent-file` in
 `mango status` and needs `--override`, `mango use` of a profile without the
 file deletes it or restores the original, and `mango undo` reverses each step.
 Agent files are global, so a named-only install lists them as `agentFiles`
-under "not installed for this agent"; Pi, Hermes, OpenClaw, and the jcode fork
+under "not installed for this agent"; Pi, Goose, Hermes, OpenClaw, and the jcode fork
 always skip them, and `install --strict` blocks instead.
 
 ### Route placeholders
@@ -324,7 +329,7 @@ routes:
 
 ### `targets` overrides
 
-`targets` maps an agent name (`claude-code`, `codex`, `hermes`, `oh-my-pi`,
+`targets` maps an agent name (`claude-code`, `codex`, `dsh`, `goose`, `hermes`, `oh-my-pi`,
 `openclaw`, `opencode`, `pi`) to one or more of `provider`, `model`, `effort`,
 `transport`, `authentication`, and `roles`. That agent gets the base route with only
 those fields replaced, and other agents use the base route. This is how one

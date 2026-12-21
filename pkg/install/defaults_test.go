@@ -82,7 +82,7 @@ func TestDefaultConfigPathBlockedReasons(t *testing.T) {
 		"resolution disabled":    {adapter: codexAdapter{}, target: codex, env: PathEnv{}, want: "default config path resolution is unavailable; --config codex=<path> is required"},
 		"relative relocation":    {adapter: codexAdapter{}, target: codex, env: syntheticPathEnv(t, root, map[string]string{"CODEX_HOME": "rel"}), want: "CODEX_HOME must be an absolute path"},
 		"relative home":          {adapter: codexAdapter{}, target: codex, env: PathEnv{Getenv: func(string) string { return "" }, UserHome: func() (string, error) { return "rel", nil }}, want: "not an absolute path"},
-		"opencode json and json": {adapter: openCodeAdapter{}, target: Target{Name: "opencode", Version: "1.18.31"}, env: syntheticPathEnv(t, root, map[string]string{"XDG_CONFIG_HOME": filepath.Join(root, "both")}), want: "both opencode.json and opencode.jsonc exist"},
+		"opencode json and json": {adapter: openCodeAdapter{}, target: Target{Name: "opencode", Version: "2.4.5"}, env: syntheticPathEnv(t, root, map[string]string{"XDG_CONFIG_HOME": filepath.Join(root, "both")}), want: "both opencode.json and opencode.jsonc exist"},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {

@@ -32,7 +32,7 @@ func roleTargetCases() map[string]roleTargetCase {
 			"name = \"worker\"\ndescription = \"Implements changes\"\ndeveloper_instructions = \"Edit only what the task names.\"\nmodel_provider = \"openai\"\nmodel = \"gpt-5.6-codex\"\nmodel_reasoning_effort = \"xhigh\"\n",
 			"name = \"research\"\ndescription = \"Explores read-only\"\ndeveloper_instructions = \"Explores read-only\"\nmodel_provider = \"openai\"\nmodel = \"gpt-5.6-mini\"\n"},
 		"opencode": {cases["opencode"].withBindings(openAI), ".md",
-			"---\ndescription: \"Implements changes\"\nmode: \"subagent\"\nmodel: \"openai/gpt-5.6-codex\"\nvariant: \"xhigh\"\n---\n\nEdit only what the task names.\n",
+			"---\ndescription: \"Implements changes\"\nmode: \"subagent\"\nmodel: \"openai/gpt-5.6-codex#xhigh\"\n---\n\nEdit only what the task names.\n",
 			"---\ndescription: \"Explores read-only\"\nmode: \"subagent\"\nmodel: \"openai/gpt-5.6-mini\"\n---\n\nExplores read-only\n"},
 		"oh-my-pi": {cases["oh-my-pi"].withBindings(openAI), ".md",
 			"---\nname: \"worker\"\ndescription: \"Implements changes\"\nmodel: \"@task\"\n---\n\nEdit only what the task names.\n",

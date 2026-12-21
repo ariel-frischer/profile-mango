@@ -9,9 +9,9 @@ import (
 	"github.com/ariel-frischer/profile-mango/pkg/profilemango"
 )
 
-// variantEfforts are the effort names OpenCode 1.18.31 uses as built-in model
-// variant keys (packages/opencode/src/provider/transform.ts variants). An agent's
-// variant applies only when its configured model defines that variant.
+// variantEfforts are the effort names OpenCode 2.4.5 provider models use as variant IDs
+// (for example claude-agent low through max). An agent's variant applies only when its
+// configured model defines that variant.
 var variantEfforts = []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"}
 
 // EffortSupport reports whether effort is installable as a named agent variant,
@@ -20,11 +20,20 @@ func EffortSupport(effort string) (bool, string) {
 	if slices.Contains(variantEfforts, effort) {
 		return true, ""
 	}
-	return false, "OpenCode " + TargetVersion + " built-in model variants are only " + strings.Join(variantEfforts, ", ")
+	return false, "OpenCode " + TargetVersion + " model variants are only " + strings.Join(variantEfforts, ", ")
 }
 
-// AgentDefinition renders a native named Markdown definition. OpenCode trims its
-// prompt. A supported route effort becomes the agent's default model variant.
+// ModelRef is the native V2 model reference "provider/model#variant" of an agent file
+// (packages/core/src/config/plugin/agent.ts); an empty effort leaves the model default.
+func ModelRef(model, effort string) string {
+	if model == "" || effort == "" {
+		return model
+	}
+	return model + "#" + effort
+}
+
+// AgentDefinition renders a native named Markdown definition whose body becomes the
+// agent's system prompt. A supported route effort becomes the model's variant.
 func AgentDefinition(route profilemango.RouteBinding, mode string, instructions []string) ([]byte, error) {
 	model, err := validateInstallRoute(route)
 	if err != nil {
@@ -33,12 +42,11 @@ func AgentDefinition(route profilemango.RouteBinding, mode string, instructions 
 	if mode != "primary" && mode != "subagent" {
 		return nil, fmt.Errorf("OpenCode agent mode must be primary or subagent")
 	}
-	var body strings.Builder
-	body.WriteString("---\nmode: " + mode + "\nmodel: " + strconv.Quote(model) + "\n")
 	if supported, _ := EffortSupport(route.Effort); supported {
-		body.WriteString("variant: " + strconv.Quote(route.Effort) + "\n")
+		model = ModelRef(model, route.Effort)
 	}
-	body.WriteString("---\n")
+	var body strings.Builder
+	body.WriteString("---\nmode: " + mode + "\nmodel: " + strconv.Quote(model) + "\n---\n")
 	for _, instruction := range instructions {
 		if strings.TrimSpace(instruction) == "" {
 			return nil, fmt.Errorf("OpenCode agent instruction must not be blank")

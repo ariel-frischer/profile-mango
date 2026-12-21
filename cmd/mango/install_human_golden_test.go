@@ -210,7 +210,7 @@ func claudeUseInstallOptions(t *testing.T, root, home, config string) installOpt
 
 func TestCompactConflictGolden(t *testing.T) {
 	plan := install.Plan{PlanID: "conflict-id", Status: install.StatusBlocked, Targets: []install.TargetPlan{{
-		Target: install.Target{Name: "opencode", Version: "1.18.31"}, Status: install.StatusConflict,
+		Target: install.Target{Name: "opencode", Version: "2.4.5"}, Status: install.StatusConflict,
 		Reason:      "owned profile was edited; review drift before using --override",
 		Diagnostics: profilemango.Diagnostics{{Severity: profilemango.SeverityWarning, Code: "opencode.install.evidence", Message: "long adapter evidence caveat"}},
 	}}}
@@ -218,7 +218,7 @@ func TestCompactConflictGolden(t *testing.T) {
 	if err := writeInstallPlan(commandOutput(&output), plan, false, false); err != nil {
 		t.Fatal(err)
 	}
-	const golden = "plan conflict-id (blocked)\n  opencode@1.18.31: conflict (owned profile was edited; review drift before using --override)\nSummary: 0 ready, 0 unchanged, 0 blocked, 1 conflict, 0 skipped; files: 0 create, 0 update, 0 unchanged. Unrelated target settings are preserved.\n"
+	const golden = "plan conflict-id (blocked)\n  opencode@2.4.5: conflict (owned profile was edited; review drift before using --override)\nSummary: 0 ready, 0 unchanged, 0 blocked, 1 conflict, 0 skipped; files: 0 create, 0 update, 0 unchanged. Unrelated target settings are preserved.\n"
 	if output.String() != golden {
 		t.Fatalf("conflict golden mismatch: %s", output.String())
 	}

@@ -109,10 +109,12 @@ func publicTargetVersions() map[string]string {
 	return map[string]string{
 		"claude-code": "2.1.278",
 		"codex":       "0.157.1",
+		"dsh":         "0.2.0-rc.2",
+		"goose":       "1.64.0",
 		"hermes":      "0.21.3",
 		"oh-my-pi":    "18.6.0",
 		"openclaw":    "2026.9.5",
-		"opencode":    "1.18.31",
+		"opencode":    "2.4.5",
 		"pi":          "0.87.1",
 	}
 }

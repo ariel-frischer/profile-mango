@@ -10,18 +10,18 @@ import (
 )
 
 func TestInstalledBinaryNamedOpenCodeAgent(t *testing.T) {
-	w := newInstallWorkflow(t, "opencode@1.18.31", "openai", "gpt-5.6", "{\"model\":\"unmanaged\"}\n", "")
+	w := newInstallWorkflow(t, "opencode@2.4.5", "openai", "gpt-5.6", "{\"model\":\"unmanaged\"}\n", "")
 	mainConfig := w.config
 	w.config = filepath.Join(w.root, "agents", "mango-synthetic.md")
 	if err := os.MkdirAll(filepath.Dir(w.config), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	for index, arg := range w.args {
-		if strings.HasPrefix(arg, "opencode@1.18.31="+mainConfig) {
-			w.args[index] = "opencode@1.18.31=" + w.config
+		if strings.HasPrefix(arg, "opencode@2.4.5="+mainConfig) {
+			w.args[index] = "opencode@2.4.5=" + w.config
 		}
 	}
-	w.args = append(w.args, "--agent", "opencode@1.18.31=subagent:mango-synthetic")
+	w.args = append(w.args, "--agent", "opencode@2.4.5=subagent:mango-synthetic")
 	profile := filepath.Join(w.root, "profiles", "minimal", "profile.yaml")
 	writeWorkflowFile(t, profile, string(readWorkflowFile(t, profile))+"instructions:\n  append:\n    - instructions/synthetic.md\n")
 	if err := os.MkdirAll(filepath.Join(w.root, "instructions"), 0o700); err != nil {
@@ -36,7 +36,7 @@ func TestInstalledBinaryNamedOpenCodeAgent(t *testing.T) {
 		t.Fatalf("apply: %v %s", result.err, result.stderr)
 	}
 	text := string(readWorkflowFile(t, w.config))
-	if !strings.Contains(text, "Synthetic ordered instruction.") || !strings.Contains(text, `model: "openai/gpt-5.6"`) {
+	if !strings.Contains(text, "Synthetic ordered instruction.") || !strings.Contains(text, `model: "openai/gpt-5.6#high"`) {
 		t.Fatalf("definition: %s", text)
 	}
 	assertWorkflowBytes(t, mainConfig, []byte(w.original))

@@ -156,13 +156,14 @@ Use `--original-plan <id>` to undo a specific earlier install.
 
 ## Tested versions
 
-Agents update themselves, so the installed version often differs from the one
-mango was tested with. Each agent has a tested range: from the tested
+DeepSeek Harness is pinned to `0.2.0-rc.2`: a different, missing or unreadable
+version blocks installation. For other agents the tested range runs from the tested
 version up to, but not including, the next minor release. `doctor` shows
 whether each installed agent is in range. `install` prints the installed version
 and warns when it is outside the range, missing, or unreadable. The plan still
 proceeds, but the settings are written as they were for the tested version, and
-nothing is claimed about the newer binary.
+nothing is claimed about the newer binary. [Goose CLI](agents.md#goose-cli)
+is the exception: installation requires an exact `1.64.0` version report.
 
 ## Checking and previewing
 

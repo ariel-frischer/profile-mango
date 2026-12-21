@@ -17,19 +17,20 @@ import (
 	"github.com/ariel-frischer/profile-mango/pkg/install"
 )
 
-const openCodeAgentSHA = "f9dab32248695e9ebd56b16a1921798fd85112cf5a69c7dfd0cabc1e17be4a11"
+const openCodeAgentSHA = "2447043d446e3de367d76f2b9b46983d317c53ec058e020178b13ec096c02181"
 const agentFirst = "MANGO_AGENT_FIRST_ORDERED_SENTINEL"
 const agentSecond = "MANGO_AGENT_SECOND_ORDERED_SENTINEL"
 
+// nativeAgent is one entry of OpenCode 2.4.5 `debug agents --standalone`.
 type nativeAgent struct {
-	Name  string `json:"name"`
+	Name  string `json:"id"`
 	Mode  string `json:"mode"`
 	Model struct {
 		Provider string `json:"providerID"`
-		ID       string `json:"modelID"`
+		ID       string `json:"id"`
+		Variant  string `json:"variant"`
 	} `json:"model"`
-	Prompt  string `json:"prompt"`
-	Variant string `json:"variant"`
+	Prompt string `json:"system"`
 }
 
 func TestOpenCodeGeneratedAgentNativeProbe(t *testing.T) {
@@ -96,18 +97,18 @@ func agentFileHash(t *testing.T, path string) string {
 func probeGeneratedAgent(t *testing.T, root, binary, mode string) {
 	t.Helper()
 	const name = "mango-native-synthetic"
-	w := newInstallWorkflow(t, "opencode@1.18.31", "openai", "gpt-5.6", "{\"model\":\"unmanaged\"}\n", "")
+	w := newInstallWorkflow(t, "opencode@2.4.5", "openai", "gpt-5.6", "{\"model\":\"unmanaged\"}\n", "")
 	mainConfig := w.config
 	w.config = filepath.Join(w.root, "agents", name+".md")
 	if err := os.MkdirAll(filepath.Dir(w.config), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	for i, arg := range w.args {
-		if arg == "opencode@1.18.31="+mainConfig {
-			w.args[i] = "opencode@1.18.31=" + w.config
+		if arg == "opencode@2.4.5="+mainConfig {
+			w.args[i] = "opencode@2.4.5=" + w.config
 		}
 	}
-	w.args = append(w.args, "--agent", "opencode@1.18.31="+mode+":"+name)
+	w.args = append(w.args, "--agent", "opencode@2.4.5="+mode+":"+name)
 	profile := filepath.Join(w.root, "profiles", "minimal", "profile.yaml")
 	writeWorkflowFile(t, profile, string(readWorkflowFile(t, profile))+"instructions:\n  append:\n    - instructions/first.md\n    - instructions/second.md\n")
 	if err := os.MkdirAll(filepath.Join(w.root, "instructions"), 0o700); err != nil {
@@ -173,9 +174,9 @@ func runGeneratedAgentControls(t *testing.T, root, binary, name, mode string, ge
 		check func(nativeAgent) bool
 	}{
 		"changed mode":    {replaceAgentBytes(t, generated, "mode: "+mode, "mode: "+otherAgentMode(mode)), func(a nativeAgent) bool { return a.Mode == otherAgentMode(mode) }},
-		"changed model":   {replaceAgentBytes(t, generated, `model: "openai/gpt-5.6"`, `model: "openai/mango-negative-control"`), func(a nativeAgent) bool { return a.Model.ID == "mango-negative-control" }},
-		"changed variant": {replaceAgentBytes(t, generated, `variant: "high"`, `variant: "low"`), func(a nativeAgent) bool { return a.Variant == "low" }},
-		"missing variant": {replaceAgentBytes(t, generated, "variant: \"high\"\n", ""), func(a nativeAgent) bool { return a.Variant == "" }},
+		"changed model":   {replaceAgentBytes(t, generated, `model: "openai/gpt-5.6#high"`, `model: "openai/mango-negative-control#high"`), func(a nativeAgent) bool { return a.Model.ID == "mango-negative-control" }},
+		"changed variant": {replaceAgentBytes(t, generated, `model: "openai/gpt-5.6#high"`, `model: "openai/gpt-5.6#low"`), func(a nativeAgent) bool { return a.Model.Variant == "low" }},
+		"missing variant": {replaceAgentBytes(t, generated, `model: "openai/gpt-5.6#high"`, `model: "openai/gpt-5.6"`), func(a nativeAgent) bool { return a.Model.Variant == "" }},
 		"changed prompt": {replaceAgentBytes(t, generated, agentFirst, "MANGO_NEGATIVE_PROMPT_CONTROL"), func(a nativeAgent) bool {
 			return !strings.Contains(a.Prompt, agentFirst) && strings.Contains(a.Prompt, "MANGO_NEGATIVE_PROMPT_CONTROL")
 		}},
@@ -222,8 +223,8 @@ func otherAgentMode(mode string) string {
 func assertResolvedAgent(t *testing.T, got nativeAgent, name, mode string) {
 	t.Helper()
 	first, second := strings.Index(got.Prompt, agentFirst), strings.Index(got.Prompt, agentSecond)
-	if got.Name != name || got.Mode != mode || got.Model.Provider != "openai" || got.Model.ID != "gpt-5.6" || got.Variant != "high" || first < 0 || second <= first {
-		t.Fatalf("generated agent not consumed in order: name=%q mode=%q model=%+v variant=%q prompt=%q", got.Name, got.Mode, got.Model, got.Variant, got.Prompt)
+	if got.Name != name || got.Mode != mode || got.Model.Provider != "openai" || got.Model.ID != "gpt-5.6" || got.Model.Variant != "high" || first < 0 || second <= first {
+		t.Fatalf("generated agent not consumed in order: name=%q mode=%q model=%+v prompt=%q", got.Name, got.Mode, got.Model, got.Prompt)
 	}
 }
 
@@ -237,9 +238,9 @@ func resolveNativeAgent(t *testing.T, binary, state, name string) nativeAgent {
 }
 
 func nativeAgentResult(binary, state, name string) (nativeAgent, error) {
-	var result nativeAgent
+	var agents []nativeAgent
 	if name != "mango-native-synthetic" {
-		return result, fmt.Errorf("unsafe native agent name")
+		return nativeAgent{}, fmt.Errorf("unsafe native agent name")
 	}
 	args := []string{"20", "/usr/bin/bwrap", "--die-with-parent", "--new-session", "--unshare-net", "--unshare-pid", "--unshare-ipc", "--cap-drop", "ALL"}
 	for _, path := range []string{"/usr", "/bin", "/lib", "/lib64"} {
@@ -249,19 +250,24 @@ func nativeAgentResult(binary, state, name string) (nativeAgent, error) {
 	}
 	args = append(args, "--dir", "/etc", "--dir", "/probe", "--ro-bind", binary, "/probe/opencode", "--bind", state, "/state", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--chdir", "/state/project", "/usr/bin/env", "-i")
 	args = append(args, nativeAgentEnv()...)
-	args = append(args, "/probe/opencode", "debug", "agent", name)
+	args = append(args, "/probe/opencode", "debug", "agents", "--standalone")
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "/usr/bin/timeout", args...)
 	cmd.Env = []string{"PATH=/usr/bin:/bin"}
 	output, err := cmd.Output()
 	if err != nil {
-		return result, fmt.Errorf("isolated native debug agent: %w", err)
+		return nativeAgent{}, fmt.Errorf("isolated native debug agents: %w", err)
 	}
-	if err := json.Unmarshal(output, &result); err != nil {
-		return result, fmt.Errorf("decode isolated native result: %w", err)
+	if err := json.Unmarshal(output, &agents); err != nil {
+		return nativeAgent{}, fmt.Errorf("decode isolated native result: %w", err)
 	}
-	return result, nil
+	for _, agent := range agents {
+		if agent.Name == name {
+			return agent, nil
+		}
+	}
+	return nativeAgent{}, fmt.Errorf("native agent %s not resolved", name)
 }
 
 func nativeAgentEnv() []string {

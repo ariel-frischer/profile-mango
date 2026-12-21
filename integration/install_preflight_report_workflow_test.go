@@ -29,7 +29,7 @@ func TestInstalledBinaryPreflightReportPreservesNoop(t *testing.T) {
 	if report.Status != "not-attempted" || len(report.Targets) != 2 {
 		t.Fatalf("wrong preflight report: %#v", report)
 	}
-	if report.Targets[0].Target != "opencode@1.18.31" || report.Targets[0].Status != install.StatusNoop || report.Targets[0].Error != "" {
+	if report.Targets[0].Target != "opencode@2.4.5" || report.Targets[0].Status != install.StatusNoop || report.Targets[0].Error != "" {
 		t.Fatalf("unchanged target mislabeled: %#v", report.Targets[0])
 	}
 	if report.Targets[1].Target != "pi@0.87.1" || report.Targets[1].Status != "not-attempted" || report.Targets[1].Error == "" {
@@ -42,7 +42,7 @@ func TestInstalledBinaryPreflightReportPreservesNoop(t *testing.T) {
 
 func mixedPreflightWorkflow(t *testing.T) installWorkflow {
 	t.Helper()
-	w := newInstallWorkflow(t, "opencode@1.18.31", "openai", "gpt-5.6", "{\"model\":\"openai/old\"}\n", "")
+	w := newInstallWorkflow(t, "opencode@2.4.5", "openai", "gpt-5.6", "{\"model\":\"openai/old\"}\n", "")
 	plan := w.plan(t)
 	if result := w.run(t, "--apply", "--yes", "--expect-plan", plan.PlanID); result.err != nil {
 		t.Fatalf("seed no-op target: %v\n%s", result.err, result.stderr)

@@ -3,6 +3,39 @@
 Run `mango <command> --help` for every flag. This page covers the behavior that
 is shared across commands.
 
+## One-shot role briefs
+
+Use `mango brief <profile> --role <name> [--project <label>]` to print
+instructions for one top-level session. For example, in a separate package
+with a `base` profile, put this in `profiles/pilot/profile.yaml`:
+
+```yaml
+extends: base
+roles:
+  project-lead:
+    description: Review the project read-only. Report findings to HQ.
+    instructions: lead.md
+  worker: {description: Implement the assigned change in your worktree.}
+```
+
+Put `Follow the repository's guidance. Do not edit files or dispatch work.`
+in `lead.md` at the package root. From that root, compare:
+
+```sh
+mango --home . brief pilot --role project-lead --project Sol
+mango --home . brief pilot --role worker --project Sol
+```
+
+Review stdout and include it in the opening message of a fresh session
+alongside the assignment. The project label is display text. Neither it nor
+the working directory selects a role or grants authority. Keep project
+knowledge in the repository.
+
+The brief includes [inherited instructions and the selected role](profile-reference.md#roles).
+It does not read bindings, expand route placeholders, install subagents,
+change models, launch an agent or enforce permissions. Use the host's own
+controls for read-only access.
+
 ## Plans and consent
 
 `install`, `use`, and `undo` always print a plan first and write nothing. The

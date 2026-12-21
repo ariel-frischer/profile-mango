@@ -30,8 +30,8 @@ func (codexAdapter) renderRoleFile(file roleFile) ([]byte, error) {
 	return codex.RenderRoleFile(codex.RoleFile(file))
 }
 
-// OpenCode 1.18.31 discovers <config dir>/{agent,agents}/**/*.md, named by path
-// (packages/opencode/src/config/agent.ts); see docs/dev/agents/opencode.md.
+// OpenCode 2.4.5 discovers <config dir>/{agent,agents}/**/*.md, named by path
+// (packages/core/src/config/plugin/agent.ts); see docs/dev/agents/opencode.md.
 func (openCodeAdapter) roleFilePath(role string) string { return "agents/" + role + ".md" }
 
 func (openCodeAdapter) roleFileModel(_ string, route profilemango.RoleRoute) (string, string) {
@@ -50,7 +50,7 @@ func (openCodeAdapter) renderRoleFile(file roleFile) ([]byte, error) {
 	if err := requireRoleText("OpenCode", file); err != nil {
 		return nil, err
 	}
-	return markdownAgent([][2]string{{"description", file.Description}, {"mode", "subagent"}, {"model", file.Model}, {"variant", file.Effort}}, file.Instructions), nil
+	return markdownAgent([][2]string{{"description", file.Description}, {"mode", "subagent"}, {"model", opencode.ModelRef(file.Model, file.Effort)}}, file.Instructions), nil
 }
 
 // Oh My Pi 18.6.0 discovers user agents in ~/.omp/agent/agents/*.md with required name

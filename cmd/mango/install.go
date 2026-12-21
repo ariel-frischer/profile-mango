@@ -598,7 +598,7 @@ func writeCompactRoute(output io.Writer, target install.TargetPlan) error {
 		switch path {
 		case "config.modelRoles.default", "profile.modelRoles.default":
 			model, effort = ohmypi.SplitRoleSelector(field.After)
-		case "profile.model", "agent.model", "config.model", "config.model.default", "config.defaultModel", "config.agents.defaults.model.primary":
+		case "profile.model", "agent.model", "config.model", "config.model.default", "config.defaultModel", "config.agents.defaults.model.primary", "config.GOOSE_MODEL":
 			model = field.After
 		case "config.model_reasoning_effort", "config.agent.reasoning_effort", "config.defaultThinkingLevel", "config.agents.defaults.thinkingDefault", "profile.effortLevel", "config.effortLevel", "agent.variant":
 			effort = field.After
@@ -751,7 +751,7 @@ func semanticFieldLabel(path string) string {
 }
 
 // compactWarningCodes are the warnings the compact plan shows; the rest stay in --json.
-var compactWarningCodes = []string{"install.version_not_found", "install.version_unknown", "install.adopt_backup", "install.skill_unmanaged_files", "install.skill_root_undiscovered", "ohmypi.install.overwrite_preset"}
+var compactWarningCodes = []string{"install.version_not_found", "install.version_unknown", "install.adopt_backup", "install.skill_unmanaged_files", "install.skill_root_undiscovered", "ohmypi.install.overwrite_preset", "goose.install.config_only"}
 
 func writeCompactWarnings(output io.Writer, target install.TargetPlan, styles outputStyles) error {
 	if target.VersionCheck != nil && target.VersionCheck.Status == install.VersionOutOfRange {

@@ -309,7 +309,7 @@ func TestRenderUnknownTargetFailsClosedWithoutReadingInputs(t *testing.T) {
 func TestRenderHelpListsKnownTargets(t *testing.T) {
 	cmd := newRenderCmd()
 	flag := cmd.Flag("target")
-	if flag == nil || !strings.Contains(flag.Usage, "claude-code, codex, pi, oh-my-pi, openclaw, hermes, or opencode") {
+	if flag == nil || !strings.Contains(flag.Usage, "claude-code, codex, dsh, goose, pi, oh-my-pi, openclaw, hermes, or opencode") {
 		t.Fatalf("target help does not list explicit adapters: %#v", flag)
 	}
 }

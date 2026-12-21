@@ -235,35 +235,53 @@
       ]
     },
     {
+      "id": "goose",
+      "name": "Goose CLI",
+      "reference": "goose.md",
+      "product_status": "bounded_provider_model_install",
+      "documentation_basis": "installed_cli_help_and_release_metadata",
+      "installed_observation": "linux_x86_64_2026_12_21",
+      "tested_evidence": "isolated_native_config_and_loopback_request",
+      "supported_capability": "provider_and_model_config_only",
+      "version_context": {
+        "kind": "release_pin",
+        "version": "v1.64.0",
+        "binary_sha256": "643e6d7157a5ed4c417e2e4b5a4c00551239e2adb2fb46a60bd3ac4d5b4c8d3b"
+      },
+      "sources": [
+        { "url": "https://github.com/aaif-goose/goose/releases/tag/v1.64.0", "kind": "immutable_release" }
+      ]
+    },
+    {
       "id": "opencode",
       "name": "OpenCode",
       "reference": "opencode.md",
-      "product_status": "exact_version_inert_preview_with_native_model_config_acceptance_install_blocked",
+      "product_status": "exact_version_inert_preview_with_bounded_install",
       "documentation_basis": "immutable_release_source_with_mutable_official_docs",
-      "installed_observation": "exact release binary executed only in synthetic isolated scratch; no installed user configuration was inspected",
-      "tested_evidence": "deterministic inert renderer tests plus isolated exact-binary JSONC candidate, merged-config, precedence, side-effect, backup, and restore probe",
-      "supported_capability": "inert preview rendering plus native acceptance of the exact model candidate and partial merged-state evidence; installation and enforcement blocked",
+      "installed_observation": "exact release binary (identical to the Arch package binary) executed only in synthetic isolated scratch; no installed user configuration was inspected",
+      "tested_evidence": "deterministic inert renderer and JSONC patch tests plus isolated exact-binary debug agents --standalone consumption of generated primary/subagent definitions with negative controls and backup/restore inventory",
+      "supported_capability": "inert preview rendering plus bounded installation of the main model, skill folders, and named primary/subagent definitions with provider/model#variant; authentication, delegation and enforcement blocked",
       "version_context": {
         "kind": "immutable_release_source_and_isolated_native_probe",
-        "version": "v1.18.31",
-        "commit": "a97622c801f4ca571530ddc51076af659a9c32cd",
-        "source_archive_sha256": "76f69fe27ec2b44e23fa1749029e7c012eb7e975a0f0c7819e9458198dfd3896",
-        "linux_x64_asset_sha256": "e9312be75ed803b7415fc2aeabda1f4fe938912a39673762dc0c38c0e11ebde4",
-        "linux_x64_binary_sha256": "f9dab32248695e9ebd56b16a1921798fd85112cf5a69c7dfd0cabc1e17be4a11",
-        "config_loader_sha256": "87a9071af1ddb04d65947dba49be3fb4c94ecf63e120f17ce46ee81ff25dd45a",
-        "config_schema_source_sha256": "b99bcbd98df6da79e59cda482363f759cea9d4b9792c6c8e83b6a8d686138d30",
-        "provider_schema_source_sha256": "c496dea619e8e9d2d09b7a2353f2e62bff6a2276471c161c3988059a1b6ac303",
-        "mutable_config_schema_snapshot_sha256": "e8cb6e287a3852ee3403f4803be5ad6b19db94948037eaa9672125c333427922",
+        "version": "v2.4.5",
+        "commit": "891bb1ba27226896e237752663fa4d9e5067ed1d",
+        "source_archive_sha256": "053bcf461a4a9e9fdaa61a78e3b184689da1dbf91bded696b6dc29cd4843a20f",
+        "linux_x64_asset_sha256": "51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff",
+        "linux_x64_binary_sha256": "2447043d446e3de367d76f2b9b46983d317c53ec058e020178b13ec096c02181",
+        "config_loader_sha256": "300746d4f376d7865fc70c9d91e3f373185e3815c08ba8a9846a693a0abf7cf1",
+        "config_schema_source_sha256": "0ff62f69879217d5d194708c0733f4292e46756b31d023b889de3908f88d9bcc",
+        "agent_loader_sha256": "8318fef5810857989444e4f4857192e5ad7a4b68aad8804b092c2acd7085a524",
+        "mutable_config_schema_snapshot_sha256": "6fd8a9c85642667353c4ad7237a8793a806235c0a3606de6f6aa48d79c9be9b9",
         "platform": "isolated Linux x86_64 bubblewrap probe with synthetic HOME and XDG paths",
-        "native_execution": "version, help, and debug config only; network blocked, no TUI/session/provider/credentials, backup restored with matching inventory",
-        "note": "The corrected quoted model candidate is natively accepted and appears in merged output. Inline-over-global precedence and explicit custom-file consumption were observed. The inspector writes target-owned scratch state and ignores unknown keys; installation, authentication identity, full precedence, delivery, and enforcement remain blocked."
+        "native_execution": "debug agents --standalone only; network blocked, no TUI/session/provider/credentials, backup restored with matching inventory",
+        "note": "V2 agent model carries effort as provider/model#variant. Generated primary and subagent definitions resolved with the expected id, mode, model, variant and ordered prompt, and negative controls changed them. Authentication identity, full precedence, delivery, and enforcement remain blocked."
       },
       "sources": [
-        { "url": "https://github.com/anomalyco/opencode/releases/tag/v1.18.31", "kind": "immutable_release" },
-        { "url": "https://github.com/anomalyco/opencode/blob/a97622c801f4ca571530ddc51076af659a9c32cd/packages/opencode/src/config/config.ts", "kind": "release_pinned_source_config_loader" },
-        { "url": "https://github.com/anomalyco/opencode/blob/a97622c801f4ca571530ddc51076af659a9c32cd/packages/core/src/v1/config/config.ts", "kind": "release_pinned_source_config_schema" },
-        { "url": "https://github.com/anomalyco/opencode/blob/a97622c801f4ca571530ddc51076af659a9c32cd/packages/core/src/v1/config/provider.ts", "kind": "release_pinned_source_provider_schema" },
-        { "url": "https://opencode.ai/config.json", "kind": "mutable_unversioned_schema", "sha256": "e8cb6e287a3852ee3403f4803be5ad6b19db94948037eaa9672125c333427922" },
+        { "url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.5", "kind": "immutable_release" },
+        { "url": "https://github.com/anomalyco/opencode/blob/891bb1ba27226896e237752663fa4d9e5067ed1d/packages/core/src/config.ts", "kind": "release_pinned_source_config_loader" },
+        { "url": "https://github.com/anomalyco/opencode/blob/891bb1ba27226896e237752663fa4d9e5067ed1d/packages/core/src/config/normalize.ts", "kind": "release_pinned_source_config_schema" },
+        { "url": "https://github.com/anomalyco/opencode/blob/891bb1ba27226896e237752663fa4d9e5067ed1d/packages/core/src/config/plugin/agent.ts", "kind": "release_pinned_source_agent_loader" },
+        { "url": "https://opencode.ai/config.json", "kind": "mutable_unversioned_schema", "sha256": "6fd8a9c85642667353c4ad7237a8793a806235c0a3606de6f6aa48d79c9be9b9" },
         { "url": "https://opencode.ai/docs/config/", "kind": "mutable_unversioned_documentation", "sha256": "c68d296de4c6f313557fca5a9d5e68dd38d484fd62775eae219d13ab2ae91250" },
         { "url": "https://opencode.ai/docs/models/", "kind": "mutable_unversioned_documentation", "sha256": "1b76ec84eb3c3a1dbab0d5dcb85880f70a820e7c8bdd463a81c7c8cf33504243" },
         { "url": "https://opencode.ai/docs/providers/", "kind": "mutable_unversioned_documentation", "sha256": "18e9884200b173122ba4a40d44ff1e3ce9ab779398752c8da19be3e9a43ee92b" }

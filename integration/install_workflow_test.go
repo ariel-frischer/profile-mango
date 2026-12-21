@@ -24,7 +24,7 @@ func TestInstalledBinaryNoninteractiveInstallWorkflow(t *testing.T) {
 	tests := map[string]struct {
 		provider, model, original, expected string
 	}{
-		"opencode@1.18.31":    {"openai", "gpt-5.6", "{\n  // keep user comment\n  \"model\": \"openai/old\",\n  \"theme\": \"system\"\n}\n", "{\n  // keep user comment\n  \"model\": \"openai/gpt-5.6\",\n  \"theme\": \"system\"\n}\n"},
+		"opencode@2.4.5":      {"openai", "gpt-5.6", "{\n  // keep user comment\n  \"model\": \"openai/old\",\n  \"theme\": \"system\"\n}\n", "{\n  // keep user comment\n  \"model\": \"openai/gpt-5.6\",\n  \"theme\": \"system\"\n}\n"},
 		"claude-code@2.1.278": {"anthropic", "claude-sonnet-4-5", "{\n  \"model\": \"old-model\",\n  \"unknown\": true\n}\n", "{\n  \"effortLevel\": \"high\",\n  \"model\": \"claude-sonnet-4-5\",\n  \"unknown\": true\n}\n"},
 		"hermes@0.21.3":       {"openai", "gpt-5.6", "# keep\nmodel:\n  provider: old\n  default: old\nagent:\n  reasoning_effort: low\nunknown: true\n", "# keep\nmodel:\n  provider: \"openai\"\n  default: \"gpt-5.6\"\nagent:\n  reasoning_effort: \"high\"\nunknown: true\n"},
 		"openclaw@2026.9.5":   {"openai", "gpt-5.6", "// keep\n{agents:{defaults:{model:{primary:\"old\"},thinkingDefault:\"low\"}},unknown:true}\n", "// keep\n{agents:{defaults:{model:{primary:\"openai/gpt-5.6\"},thinkingDefault:\"high\"}},unknown:true}\n"},
@@ -33,7 +33,7 @@ func TestInstalledBinaryNoninteractiveInstallWorkflow(t *testing.T) {
 	for target, test := range tests {
 		t.Run(target, func(t *testing.T) {
 			w := newInstallWorkflow(t, target, test.provider, test.model, test.original, test.expected)
-			if target == "claude-code@2.1.278" || target == "opencode@1.18.31" {
+			if target == "claude-code@2.1.278" || target == "opencode@2.4.5" {
 				// Claude Code and OpenCode install a named profile by default; --default
 				// also keeps the main-config model write this table asserts against.
 				w.args = append(w.args, "--default")

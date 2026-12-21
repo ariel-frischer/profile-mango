@@ -224,7 +224,7 @@ func TestOpenCodeInstallPreservesUnrelatedStateAndReapplies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	manifest, err := decodeManifest(manifestData, Target{Name: "opencode", Version: "1.18.31"})
+	manifest, err := decodeManifest(manifestData, Target{Name: "opencode", Version: "2.4.5"})
 	if err != nil || len(manifest.Files) != 2 || !manifestFileHasField(manifest, config, "config.model") {
 		t.Fatalf("manifest = %#v, err = %v", manifest, err)
 	}
@@ -308,7 +308,7 @@ func openCodeTestRequest(t *testing.T) (Request, string) {
 		t.Fatal(err)
 	}
 	request.Override = true
-	request.Targets = []TargetRequest{{Target: Target{Name: "opencode", Version: "1.18.31"}, ConfigPath: config}}
+	request.Targets = []TargetRequest{{Target: Target{Name: "opencode", Version: "2.4.5"}, ConfigPath: config}}
 	return request, root
 }
 

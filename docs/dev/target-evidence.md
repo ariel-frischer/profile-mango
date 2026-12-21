@@ -28,6 +28,10 @@ versions, installed binaries and tested support must remain distinct.
 
 ## Product boundary
 
+[DeepSeek Harness 0.2.0-rc.2](agents/dsh.md) qualifies only the headless
+`agent-default-model` provider, model and optional low/high reasoning effort.
+No other dsh version or runtime behavior is qualified.
+
 Codex is the first intended public adapter candidate. Public targets have inert
 exact-version renderers. Installable subsets apply at an explicit `--config` path
 or, when omitted, at the documented default user path listed under
@@ -38,7 +42,7 @@ and, only with `--default`, also as root `config.toml` settings; the exact insta
 binary loaded both forms in an isolated synthetic home,
 but OAuth identity and full-profile applicability remain unverified. Claude
 Code permits model plus `low`/`medium`/`high`/`xhigh` `effortLevel` installation; Pi permits three route-default
-settings, Hermes three model/reasoning fields, and OpenCode a named primary
+settings, Hermes three model/reasoning fields, Goose two route defaults, and OpenCode a named primary
 agent definition (model, effort variant, and instructions) written by default as
 `agents/<profile>.md` next to `opencode.json` and selected with
 `opencode --agent <profile>`, or explicitly as `primary:<name>`/
@@ -70,7 +74,8 @@ reproducible fixtures, and evidence independent of the developer's machine.
 
 | Target | Observed build | Evidence source | Current status |
 | --- | --- | --- | --- |
-| OpenCode | release `v1.18.31` at `a97622c801f4ca571530ddc51076af659a9c32cd`  | Exact binary debug config, skill and named-agent consumption (including `variant`); lossless JSONC/resource patch tests, compiled transactional lifecycle, isolated negative controls and backup/restore inventory | Main model, skill folders under `<config dir>/skills`, or an explicit named primary/subagent definition with model, effort `variant` and ordered instructions. Full auth, precedence, runtime delegation and enforcement remain blocked |
+| Goose CLI | Linux `1.64.0` | [2026-12-21 binary pin, native config and mock probes](agents/goose.md) | Only `GOOSE_PROVIDER` and `GOOSE_MODEL` in main YAML. No tool, skill, instruction, effort, auth or runtime guarantees. |
+| OpenCode | release `v2.4.5` at `891bb1ba27226896e237752663fa4d9e5067ed1d` (requalified from `v1.18.31`) | Exact-binary `debug agents --standalone` consumption of generated primary/subagent definitions (id, mode, `model#variant`, prompt) with isolated negative controls and backup/restore inventory; V2 source review of config, agent, skill and instruction loaders; lossless JSONC patch tests and compiled transactional lifecycle | Main model, skill folders under `<config dir>/skills`, or a named primary/subagent definition with `provider/model#effort` and ordered instructions. Full auth, precedence, runtime delegation and enforcement remain blocked |
 | Codex CLI | `codex-cli 0.157.1` (requalified from `0.154.0`) | Isolated installed-binary `config/read` consumed installer-generated provider/model/high-effort fields (and project/session `medium`/`minimal` effort overrides) on both builds; exact-source resolver test on `0.154.0`; `ReasoningEffort` parser and profile-v2 loader source unchanged `rust-v0.154.0..rust-v0.157.1`; isolated installed-binary `--profile` controls loaded a generated `<name>.config.toml` on both builds; built profile-mango CLI synthetic plan/apply/reapply/undo | Three settings installable for an OpenAI/native/OAuth binding with `none`/`minimal`/`low`/`medium`/`high`/`xhigh` effort, as a named `<name>.config.toml` profile beside the explicit or documented default `config.toml`, and in root `config.toml` only with `--default`; trusted project, runtime, and (since 0.157.1) managed `requirements.toml` provider overrides can shadow them. OAuth identity, model availability and per-model effort support, delivery and full-profile applicability remain unverified |
 | Oh My Pi | source `omp/18.6.0` at `89d2610993af69427574bde17791df63906ec4e5` | 18.6.0 exact source review of owned roles, task cap, overlays, agent discovery and model presets; isolated installed-binary `config list` reads generated selectors, cap and presets; historical 18.2.6 getters and 18.4.6 controls remain versioned below | `modelRoles`, `task.maxEffort`, and binding-route `modelPresets` installable; native parsing/storage only, not full startup, authentication, runtime switching or enforcement |
 | Claude Code | npm `2.1.278`, release commit `bf7d404e26a5fb6167d21b46c93a2bf6c22ab274`  | Immutable release/package provenance plus exact-ELF explicit-file model consumption before no-auth termination, exact-ELF offline `/model` effort status, and compiled transaction checks | Model and `effortLevel` (low/medium/high/xhigh) installer qualified; full effective state, precedence, route/auth, resources and policy enforcement remain blocked |
@@ -616,7 +621,25 @@ The probe prints these field-specific results as
 `codex-instruction-skill-delivery=unverified`. These are explicit gaps, not
 inferred support claims. The adapter therefore remains non-applicable.
 
-## OpenCode v1.18.31 native config and preview-renderer evidence
+## OpenCode v2.4.5 requalification, 2026-12-07
+
+Release tag `v2.4.5` (commit `891bb1ba27226896e237752663fa4d9e5067ed1d`, source
+archive SHA-256 `053bcf461a4a9e9fdaa61a78e3b184689da1dbf91bded696b6dc29cd4843a20f`,
+Linux x64 asset `51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff`,
+binary `2447043d446e3de367d76f2b9b46983d317c53ec058e020178b13ec096c02181`) replaces
+`1.18.31` as the only supported OpenCode target. Source review and the native
+probe are summarized in [opencode.md](agents/opencode.md#v2-format-changes-that-matter-to-mango):
+agent `model` carries effort as `provider/model#variant`; skills are discovered from
+`<config dir>/skills/<id>/` with optional frontmatter `name`; a top-level `skills`
+array (V2) is preserved and never receives a V1 `skills.paths` object;
+`debug config` lists source documents without a merged view and skips a malformed
+custom file. The V1 shell probes (`opencode-config-probe.sh`,
+`opencode-skills-probe.sh`) asserted V1-only behavior and were removed; the
+retained native evidence is `TestOpenCodeGeneratedAgentNativeProbe`, ported to
+`debug agents --standalone`, which passed all 12 primary/subagent controls on the
+exact binary on 2026-12-07. The `1.18.31` sections below are historical.
+
+## OpenCode v1.18.31 native config and preview-renderer evidence (historical)
 
 The official immutable GitHub release `v1.18.31`, published 2026-09-14, points to
 commit `a97622c801f4ca571530ddc51076af659a9c32cd`. The tag archive has SHA-256
@@ -1283,7 +1306,7 @@ role (`routes.<n>.roles.<role>`) adds its model and effort.
 | Target | File | Model / effort | Evidence |
 | --- | --- | --- | --- |
 | Codex `rust-v0.157.1` `3665039` (files unchanged since `rust-v0.154.0`) | `$CODEX_HOME/agents/<role>.toml` (`name`, `description`, `developer_instructions`) | `model_provider`, `model`, `model_reasoning_effort` (`none`..`xhigh`) | Source: `codex-rs/agent-roles/src/{agent_role_config,loader,discovery}.rs` ([codex](agents/codex.md#role-subagent-files-ap-6lp-2026-09-25)) |
-| OpenCode `v1.18.31` `a97622c` | `<config>/opencode/agents/<role>.md` (`description`, `mode: subagent`) | `model: provider/model`, `variant` | Source: `packages/opencode/src/config/agent.ts`, `packages/core/src/v1/config/agent.ts` ([opencode](agents/opencode.md#role-subagent-files-ap-6lp-2026-09-25)) |
+| OpenCode `v2.4.5` `891bb1b` | `<config>/opencode/agents/<role>.md` (`description`, `mode: subagent`) | `model: provider/model#variant` | Source: `packages/core/src/config/plugin/agent.ts` ([opencode](agents/opencode.md#role-subagent-files)) |
 | Oh My Pi `78b7531` | `~/.omp/agent/agents/<role>.md` (`name`, `description`) | `model: "@<slot>"`, resolving the `modelRoles` slot the same install writes | Source: `discovery/helpers.ts`, `task/discovery.ts`, `config/model-resolver.ts` ([oh-my-pi](agents/oh-my-pi.md#role-subagent-files-ap-6lp-2026-09-25)) |
 | Claude Code `>=2.1.278 <2.2.0` | `~/.claude/agents/<role>.md` (`name`, `description`) | `model` (anthropic only), `effort` (`low`..`max`) | Installed-binary strings of `2.1.280`/`2.1.281`; no `2.1.278` binary ([claude-code](agents/claude-code.md#role-subagent-files-ap-6lp-2026-09-25)) |
 
@@ -1607,7 +1630,7 @@ This satisfies the M0 evidence requirement by classifying unknowns and unsupport
   inspection, and enforcement remain blocked pending safe exact-artifact
   inspection paths. OpenClaw and Hermes retain their source-qualified inert
   boundaries.
-- OpenCode `1.18.31` native model, single-skill and named-definition consumption
+- OpenCode `2.4.5` native named-definition consumption (including `#variant`)
   are qualified below. Complete precedence and provenance, authentication
   identity, effort, permissions, tools, plugins, MCP, runtime delegation, and
   enforcement remain deferred.
@@ -1818,13 +1841,15 @@ providers. Relative relocation values block with a reason.
 
 | Target | Default path | Relocation | Documentation source |
 | --- | --- | --- | --- |
+| Goose CLI `1.64.0` | `~/.config/goose/config.yaml` | `$GOOSE_PATH_ROOT/config/config.yaml` before `$XDG_CONFIG_HOME/goose/config.yaml` | [goose.md](agents/goose.md) |
 | Claude Code `2.1.278` | `~/.claude/settings.json`; emulated named profiles go to `profiles/<name>.json` in the same folder | none | [claude-code.md](agents/claude-code.md#emulated-named-profiles) |
 | Codex `0.157.1` | `$CODEX_HOME/config.toml`, default `~/.codex/config.toml`; named profiles go to `<name>.config.toml` in the same folder | `CODEX_HOME` | [codex.md](agents/codex.md#configuration-and-precedence) |
-| OpenCode `1.18.31` | `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json`; `opencode.jsonc` when only it exists; both present blocks | `XDG_CONFIG_HOME` | [opencode.md](agents/opencode.md#configuration-paths-syntax-and-precedence) |
+| OpenCode `2.4.5` | `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json`; `opencode.jsonc` when only it exists; both present blocks | `XDG_CONFIG_HOME` | [opencode.md](agents/opencode.md#narrow-install-capable-subset) |
 | Pi `0.87.1` | `~/.pi/agent/settings.json` | `PI_CODING_AGENT_DIR` | [pi.md](agents/pi.md#configuration-and-precedence) |
 | Oh My Pi `18.4.6` | `~/.omp/agent/config.yml` | none | [oh-my-pi.md](agents/oh-my-pi.md#configuration-and-precedence) |
 | OpenClaw `2026.9.5` | `~/.openclaw/openclaw.json`; named profiles go to `~/.openclaw-<name>/openclaw.json`, and a relocated main config blocks named install | `OPENCLAW_CONFIG_PATH` | [openclaw.md](agents/openclaw.md#configuration-and-precedence) |
 | Hermes `0.21.3` | `~/.hermes/config.yaml`; named profiles go to `<config-dir>/profiles/<name>/config.yaml` | `HERMES_HOME` | [hermes.md](agents/hermes.md#configuration-and-precedence) |
+| dsh `0.2.0-rc.2` | `~/.dsh/cordis.patch.yml`; named overlays go to `<config-dir>/mango-<name>.patch.yml` | `DSH_HOME` | [dsh.md](agents/dsh.md) |
 
 These paths are documentation-derived destinations, not new native evidence.
 Field consumption remains qualified only as recorded in each target section; for
@@ -1852,7 +1877,7 @@ path each target reads, not observed runtime delivery or precedence.
 | --- | --- | --- |
 | Oh My Pi `18.4.6` | `AGENTS.md`, `RULES.md` (`~/.omp/agent`, `getAgentDir()`) | source tag `v18.4.6` commit `8b25ad4a05625dde65df41d057756b4815f4837c`, `packages/coding-agent/src/discovery/builtin.ts:398` (`RULES.md`, SDK agent-dir override) and `:918` (`AGENTS.md`); unchanged CLI default paths from `v18.3.2` |
 | Codex `0.157.1` | `AGENTS.md` (`$CODEX_HOME`) | source `rust-v0.157.1` commit `3665039`, `codex-rs/codex-home/src/instructions/mod.rs:12-13,43-44`; an existing `AGENTS.override.md` is read instead, so the plan's file can be shadowed |
-| OpenCode `1.18.31` | `AGENTS.md` (`${XDG_CONFIG_HOME:-~/.config}/opencode`) | release `v1.18.31` commit `a97622c801f4ca571530ddc51076af659a9c32cd`, `packages/opencode/src/session/instruction.ts:61` (`path.join(Global.Path.config, "AGENTS.md")`; line 62 also reads `~/.claude/CLAUDE.md`), `packages/core/src/global.ts:13` |
+| OpenCode `2.4.5` | `AGENTS.md` (`${XDG_CONFIG_HOME:-~/.config}/opencode`) | release `v2.4.5` commit `891bb1ba27226896e237752663fa4d9e5067ed1d`, `packages/core/src/instruction-discovery.ts` (global `AGENTS.md`; `~/.claude/CLAUDE.md` only when the global `AGENTS.md` is missing) |
 | Claude Code `2.1.278` | `CLAUDE.md` (`~/.claude`) | documentation context only: mutable `https://code.claude.com/docs/en/memory` retrieved 2026-09-25, Markdown SHA-256 `cf73d3a512d5bab41ed6f22adeb7751ef7e97f022addcf22da091b3830192a8f`, row "User instructions `~/.claude/CLAUDE.md`"; not observed in the pinned binary |
 
 Tests: `pkg/install/globals_test.go`, `cmd/mango/use_test.go`
@@ -1878,7 +1903,7 @@ of the read path, not observed runtime delivery or precedence.
 | --- | --- | --- |
 | Pi `0.87.1` (owner) | every working directory under `$HOME`: each ancestor directory up to `/` contributes its first candidate of `AGENTS.override.md`, `AGENTS.md`, `AGENTS.MD`, `CLAUDE.md`, `CLAUDE.MD`, so a `~/AGENTS.override.md` shadows it | source `v0.87.1` commit `f07218c4d4bbc12bef056a7058c3dd49dfe41abe` (lines identical at `v0.86.1` `13cbf77`), `packages/coding-agent/src/core/resource-loader.ts:71-72` (candidates), `:119-156` (ancestor walk); the agent-dir `AGENTS.md` at `:128` is a separate global file |
 | Codex `0.157.1` | only when `$HOME` is the working directory or the nearest project root: discovery walks up to the nearest `project_root_markers` directory (`.git` by default) and reads only the working directory when none is found | source `rust-v0.157.1` commit `36650394c5b38c2990ccf2a3457165ca3e9d9726`, `codex-rs/core/src/agents_md.rs:1-18,192-245` |
-| OpenCode `1.18.31` | only outside a Git repository: project instructions use `findUp` from the working directory to the worktree root, and a non-Git worktree is `/` | release `v1.18.31` (tag commit `014614d`, file identical at `a97622c`), `packages/opencode/src/session/instruction.ts:122-133`, `packages/core/src/fs-util.ts:154-166`, `packages/opencode/src/project/project.ts:217` |
+| OpenCode `1.18.31` (historical; not re-reviewed for `2.4.5`, which does not own `globalInstructions.home`) | only outside a Git repository: project instructions use `findUp` from the working directory to the worktree root, and a non-Git worktree is `/` | release `v1.18.31` (tag commit `014614d`, file identical at `a97622c`), `packages/opencode/src/session/instruction.ts:122-133`, `packages/core/src/fs-util.ts:154-166`, `packages/opencode/src/project/project.ts:217` |
 | Oh My Pi `18.4.6` | when no repository encloses the working directory, or the repository root is `$HOME`; a repository nested under `$HOME` excludes the home copy | source `v18.4.6` commit `8b25ad4a05625dde65df41d057756b4815f4837c`, `packages/coding-agent/src/discovery/agents-md.ts:20-22` (unchanged), `packages/coding-agent/src/discovery/helpers.ts:704-731` (same traversal logic as `v18.3.2`) |
 | Claude Code `2.1.278` | documented for `2.1.277+`: `AGENTS.md` in the working directory and above only when no `CLAUDE.md`/`CLAUDE.local.md` exists there (default `claude-md-or-agents-md`) | documentation context only: `https://code.claude.com/docs/en/memory` retrieved 2026-09-25, Markdown SHA-256 `cf73d3a512d5bab41ed6f22adeb7751ef7e97f022addcf22da091b3830192a8f`, lines 333-360; not observed in the pinned binary |
 | Jcode fork (experimental) | every session, as the user-home `AGENTS.md` beside the project file; a profile `agents_md_path` replaces it | developer evidence only, see [Jcode](agents/jcode.md); not an install target and not a support claim |
@@ -1903,7 +1928,7 @@ the default. Vendored entries pin `source.sha256`, the tree digest of the folder
 | Claude Code `2.1.278` | `<config dir>/skills` (`~/.claude/skills`) | Official [skills docs](https://code.claude.com/docs/en/skills), unversioned | Installed with default; skipped for named profiles and agents |
 | Codex `0.157.1` | `$HOME/.agents/skills` (never `CODEX_HOME`) | [`rust-v0.157.1` loader](https://github.com/openai/codex/blob/rust-v0.157.1/codex-rs/skills/src/lib.rs) and [parser](https://github.com/openai/codex/blob/rust-v0.157.1/codex-rs/skills/src/parser.rs) | Installed with default; skipped for named profiles and agents |
 | Oh My Pi `18.4.6` | `<config dir>/skills` (`~/.omp/agent/skills`) | [`v18.4.6` native loader](https://github.com/can1357/oh-my-pi/blob/v18.4.6/packages/coding-agent/src/discovery/builtin.ts) and [collision loader](https://github.com/can1357/oh-my-pi/blob/v18.4.6/packages/coding-agent/src/extensibility/skills.ts) | Installed with default; skipped for named profiles and agents; differing same-name skills are now namespaced |
-| OpenCode `1.18.31` | `<config dir>/skills` (`~/.config/opencode/skills`) | [`a97622c` skill scan](https://github.com/anomalyco/opencode/blob/a97622c801f4ca571530ddc51076af659a9c32cd/packages/opencode/src/skill/index.ts) over [`Config.directories()`](https://github.com/anomalyco/opencode/blob/a97622c801f4ca571530ddc51076af659a9c32cd/packages/opencode/src/config/paths.ts) | Installed with `--default`/`use`; blocks a skill whose frontmatter omits `name`; legacy `SKILL.md` and marked `skills.paths` are released |
+| OpenCode `2.4.5` | `<config dir>/skills` (`~/.config/opencode/skills`) | [`891bb1b` skill plugin](https://github.com/anomalyco/opencode/blob/891bb1ba27226896e237752663fa4d9e5067ed1d/packages/core/src/config/plugin/skill.ts) (folder name is the skill ID; `name` optional) | Installed with `--default`/`use`; legacy `SKILL.md` and marked `skills.paths` are released |
 | OpenClaw `2026.9.5` | `<state dir>/skills` beside each written config (`~/.openclaw/skills`; `~/.openclaw-<name>/skills` for `openclaw --profile <name>`) | [`docs/tools/skills.md`](https://github.com/openclaw/openclaw/blob/v2026.9.5/docs/tools/skills.md) precedence and allowlist rules, [`skills-config.md`](https://github.com/openclaw/openclaw/blob/v2026.9.5/docs/tools/skills-config.md), [managed root `CONFIG_DIR/skills`](https://github.com/openclaw/openclaw/blob/v2026.9.5/src/skills/loading/workspace-skill-loader.ts), [`resolveConfigDir`](https://github.com/openclaw/openclaw/blob/v2026.9.5/src/utils.ts), [loader](https://github.com/openclaw/openclaw/blob/v2026.9.5/src/skills/loading/local-loader.ts), [`agents.entries` schema](https://github.com/openclaw/openclaw/blob/v2026.9.5/src/config/zod-schema.agents.ts) | Installed for every install mode into each written state directory; `--agent openclaw=<id>` sets `agents.entries.<id>.skills` to the sorted skill names in each written config defining that agent (never `agents.defaults.skills` or a new entry); a set `OPENCLAW_STATE_DIR` elsewhere is warned |
 
 Discovery and precedence were read from source or documentation; no agent was

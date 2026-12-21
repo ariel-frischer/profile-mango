@@ -10,18 +10,18 @@ import (
 
 const (
 	TargetName                = "opencode"
-	TargetVersion             = "1.18.31"
+	TargetVersion             = "2.4.5"
 	OpenCodeVersion           = TargetVersion
-	ReleaseTag                = "v1.18.31"
-	SourceCommit              = "a97622c801f4ca571530ddc51076af659a9c32cd"
-	SourceArchiveSHA256       = "76f69fe27ec2b44e23fa1749029e7c012eb7e975a0f0c7819e9458198dfd3896"
-	LinuxX64AssetSHA256       = "e9312be75ed803b7415fc2aeabda1f4fe938912a39673762dc0c38c0e11ebde4"
-	LinuxX64BinarySHA256      = "f9dab32248695e9ebd56b16a1921798fd85112cf5a69c7dfd0cabc1e17be4a11"
+	ReleaseTag                = "v2.4.5"
+	SourceCommit              = "891bb1ba27226896e237752663fa4d9e5067ed1d"
+	SourceArchiveSHA256       = "053bcf461a4a9e9fdaa61a78e3b184689da1dbf91bded696b6dc29cd4843a20f"
+	LinuxX64AssetSHA256       = "51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff"
+	LinuxX64BinarySHA256      = "2447043d446e3de367d76f2b9b46983d317c53ec058e020178b13ec096c02181"
 	ReleaseAssetSHA256        = LinuxX64AssetSHA256
-	ConfigSourceSHA256        = "87a9071af1ddb04d65947dba49be3fb4c94ecf63e120f17ce46ee81ff25dd45a"
-	CoreConfigSourceSHA256    = "b99bcbd98df6da79e59cda482363f759cea9d4b9792c6c8e83b6a8d686138d30"
-	ProviderSourceSHA256      = "c496dea619e8e9d2d09b7a2353f2e62bff6a2276471c161c3988059a1b6ac303"
-	MutableConfigSchemaSHA256 = "e8cb6e287a3852ee3403f4803be5ad6b19db94948037eaa9672125c333427922"
+	ConfigSourceSHA256        = "300746d4f376d7865fc70c9d91e3f373185e3815c08ba8a9846a693a0abf7cf1"
+	CoreConfigSourceSHA256    = "0ff62f69879217d5d194708c0733f4292e46756b31d023b889de3908f88d9bcc"
+	AgentSourceSHA256         = "8318fef5810857989444e4f4857192e5ad7a4b68aad8804b092c2acd7085a524"
+	MutableConfigSchemaSHA256 = "6fd8a9c85642667353c4ad7237a8793a806235c0a3606de6f6aa48d79c9be9b9"
 	EvidenceSHA256            = SourceArchiveSHA256
 	OpenCodeEvidenceSHA256    = EvidenceSHA256
 	EvidenceSource            = "docs/dev/target-evidence.md"
@@ -106,34 +106,34 @@ func addEvidenceBlockers(result *Result) {
 		result.Diagnostics.Add(profilemango.SeverityError, blocker.code, blocker.path, blocker.message, 0, 0)
 		result.AddCapability(blocker.field, StatusBlocking, blocker.message)
 	}
-	result.AddCapability("config.fidelity", StatusPartial, "the exact model candidate and one local skill path are natively accepted; other portable fields remain unverified")
-	result.AddCapability("install", StatusPartial, "only the exact top-level model field and one validated local skill resource have narrow adapters; full target installation remains blocked")
+	result.AddCapability("config.fidelity", StatusPartial, "the exact model candidate and generated agent definitions are natively accepted; other portable fields remain unverified")
+	result.AddCapability("install", StatusPartial, "only the exact top-level model field, agent definitions, global AGENTS.md, and skill folders have narrow adapters; full target installation remains blocked")
 	result.AddCapability("install.model", StatusSupported, "the exact top-level model field can be losslessly patched at one explicit path with transactional safeguards")
-	result.AddCapability("install.skills", StatusSupported, "one validated local SKILL.md resource can be installed beside the explicit config and exposed through skills.paths")
-	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.install.narrow", "target.install", "only the exact top-level model field and one validated local skill resource are installable; other profile and target fields remain blocked or unmanaged", 0, 0)
+	result.AddCapability("install.skills", StatusSupported, "validated local skill folders can be installed under <config dir>/skills, which OpenCode discovers natively")
+	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.install.narrow", "target.install", "only the exact top-level model field, agent definitions, global AGENTS.md, and skill folders are installable; other profile and target fields remain blocked or unmanaged", 0, 0)
 	result.AddCapability("delivery", StatusBlocking, "target-owned instruction or skill delivery is unverified")
 	result.AddCapability("permissions", StatusBlocking, "permission mapping and runtime enforcement are unverified")
 	result.AddCapability("tools", StatusBlocking, "tool, plugin, and MCP enforcement is unverified")
 }
 
 func addNativeValidationCapabilities(result *Result) {
-	result.AddCapability("config.acceptance", StatusSupported, "OpenCode 1.18.31 natively accepted the deterministic JSONC model candidate in an isolated exact-binary probe")
-	result.AddCapability("config.inspection", StatusPartial, "debug config emitted merged configuration but created target-owned scratch state and is not a zero-write inspector")
-	result.AddCapability("config.effective-state", StatusPartial, "merged model output was observed without general per-field provenance")
-	result.AddCapability("config.precedence", StatusPartial, "inline config precedence over global state and explicit custom-file consumption were observed; project and managed precedence remain incomplete")
-	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.inspector_writeful", "target.config-inspection", "debug config is usable only in disposable isolated state because it creates directories, logs, locks, metadata, and gitignore files", 0, 0)
-	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.effective_state_partial", "target.config.effective-state", "merged configuration was observed without general per-field provenance", 0, 0)
-	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.precedence_partial", "target.config.precedence", "inline-over-global precedence and explicit custom-file consumption were observed; other layers remain unverified", 0, 0)
-	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.unknown_keys_ignored", "target.config.acceptance", "unknown configuration keys were accepted and omitted from resolved output", 0, 0)
+	result.AddCapability("config.acceptance", StatusSupported, "OpenCode "+TargetVersion+" natively accepted the deterministic JSONC model candidate and generated agent definitions in an isolated exact-binary probe")
+	result.AddCapability("config.inspection", StatusPartial, "debug config lists normalized source documents but creates target-owned scratch state and is not a zero-write inspector")
+	result.AddCapability("config.effective-state", StatusPartial, "debug config lists each normalized source document in load order without a merged view or per-field provenance")
+	result.AddCapability("config.precedence", StatusPartial, "inline content was listed after the global document; project and managed precedence remain incomplete")
+	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.inspector_writeful", "target.config-inspection", "debug config is usable only in disposable isolated state because it creates directories, logs, locks, and metadata", 0, 0)
+	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.effective_state_partial", "target.config.effective-state", "normalized source documents were observed without a merged view or per-field provenance", 0, 0)
+	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.precedence_partial", "target.config.precedence", "inline content listed after the global document was observed; other layers remain unverified", 0, 0)
+	result.Diagnostics.Add(profilemango.SeverityWarning, "opencode.config.unknown_keys_ignored", "target.config.acceptance", "unknown configuration keys were accepted and omitted from normalized output; a malformed custom config file is skipped rather than rejected", 0, 0)
 }
 
 func addTargetCapabilities(result *Result, target TargetBuild) {
 	if target.Name != TargetName || target.Version != TargetVersion || target.EvidenceSHA256 != EvidenceSHA256 {
-		result.AddCapability("target.version", StatusBlocking, "exact OpenCode v1.18.31 source and release evidence is not qualified")
+		result.AddCapability("target.version", StatusBlocking, "exact OpenCode "+ReleaseTag+" source and release evidence is not qualified")
 		return
 	}
 	result.AddCapability("target.artifact", StatusSupported, "immutable OpenCode source archive, Linux x64 release archive, and extracted binary hashes are pinned")
-	result.AddCapability("target.version", StatusSupported, "exact OpenCode v1.18.31 source commit, release tag, and isolated binary identity are pinned")
+	result.AddCapability("target.version", StatusSupported, "exact OpenCode "+ReleaseTag+" source commit, release tag, and isolated binary identity are pinned")
 }
 
 func addRouteCapabilities(result *Result) {

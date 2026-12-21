@@ -36,7 +36,7 @@ func TestOpenCodeDefaultInstallCreatesNamedAgentAndLeavesMainConfig(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), "mode: primary") || !strings.Contains(string(data), `model: "openai/gpt-5.6"`) {
+	if !strings.Contains(string(data), "mode: primary") || !strings.Contains(string(data), `model: "openai/gpt-5.6#high"`) {
 		t.Fatalf("agent definition = %s", data)
 	}
 	reapply, err := BuildPlan(request)
@@ -67,7 +67,7 @@ func TestOpenCodeDefaultFlagAlsoWritesMainConfigModel(t *testing.T) {
 	want := strings.Replace(before, `"old/model"`, `"openai/gpt-5.6"`, 1)
 	assertInstallTestFile(t, config, want)
 	agentData := mustReadAgentFile(t, filepath.Join(filepath.Dir(config), "agents", "route-only.md"))
-	if !strings.Contains(string(agentData), `model: "openai/gpt-5.6"`) {
+	if !strings.Contains(string(agentData), `model: "openai/gpt-5.6#high"`) {
 		t.Fatalf("agent definition = %s", agentData)
 	}
 }

@@ -3,7 +3,7 @@
 ## User docs
 
 - [`public/concepts.md`](public/concepts.md) - Profiles, bindings, routes, and target overrides; what install writes, skips, backs up, and undoes; tested version ranges.
-- [`public/cli.md`](public/cli.md) - Shared command-line behavior: plans and consent, target selection, route edits, output, and the command alias.
+- [`public/cli.md`](public/cli.md) - One-shot role briefs, plans and consent, target selection, route edits, output, and the command alias.
 - [`public/profile-reference.md`](public/profile-reference.md) - Every profile and bindings field, inheritance rules, defaults, `targets` overrides, and the older wrapped format.
 - [`public/agents.md`](public/agents.md) - Per-agent cost/authentication preflight, installed settings, default paths, tested versions and ranges, and caveats.
 - [`../examples/README.md`](../examples/README.md) - Three credential-free workflow profiles (coding, review, docs-research) with original instructions, skills, and a `targets`-override binding example.
@@ -38,7 +38,9 @@
 - [`dev/agents/oh-my-pi.md`](dev/agents/oh-my-pi.md) - Exact Oh My Pi v18.4.6 source/release evidence (v18.2.6 addon build), isolated overlay settings qualification, source-reviewed per-role selectors and skill collision changes, and broader unverified capabilities.
 - [`dev/agents/openclaw.md`](dev/agents/openclaw.md) - Exact OpenClaw v2026.9.5 source evidence, JSON5 preview syntax, and blocked native inspection boundary.
 - [`dev/agents/hermes.md`](dev/agents/hermes.md) - Exact Hermes Agent v0.21.3 source evidence, YAML preview syntax, and bounded native config-merge installation qualification.
-- [`dev/agents/opencode.md`](dev/agents/opencode.md) - Exact OpenCode v1.18.31 model/one-skill and named primary/subagent installation evidence, isolated generated-definition consumption, and runtime limits.
+- [`dev/agents/dsh.md`](dev/agents/dsh.md) - DeepSeek Harness headless patch precedence and offline probe.
+- [`dev/agents/goose.md`](dev/agents/goose.md) - Goose CLI 1.64.0 config, precedence and isolated tool probe.
+- [`dev/agents/opencode.md`](dev/agents/opencode.md) - Exact OpenCode v2.4.5 (V2 format) model/skill-folder and named primary/subagent installation evidence, isolated generated-definition consumption, and runtime limits.
 
 ### Research
 

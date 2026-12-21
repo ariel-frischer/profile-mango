@@ -119,7 +119,7 @@ func workflowInstalledSkill(w installWorkflow) string {
 // directory, apart from the package's skills/ folder.
 func newSkillWorkflow(t *testing.T) (installWorkflow, string) {
 	t.Helper()
-	w := newInstallWorkflow(t, "opencode@1.18.31", "openai", "gpt-5.6", "{\"model\":\"openai/old\",\"theme\":\"system\"}\n", "")
+	w := newInstallWorkflow(t, "opencode@2.4.5", "openai", "gpt-5.6", "{\"model\":\"openai/old\",\"theme\":\"system\"}\n", "")
 	config := filepath.Join(w.root, "opencode", "opencode.json")
 	if err := os.MkdirAll(filepath.Dir(config), 0o700); err != nil {
 		t.Fatal(err)
@@ -128,8 +128,8 @@ func newSkillWorkflow(t *testing.T) (installWorkflow, string) {
 		t.Fatal(err)
 	}
 	for index, arg := range w.args {
-		if arg == "opencode@1.18.31="+w.config {
-			w.args[index] = "opencode@1.18.31=" + config
+		if arg == "opencode@2.4.5="+w.config {
+			w.args[index] = "opencode@2.4.5=" + config
 		}
 	}
 	w.config = config

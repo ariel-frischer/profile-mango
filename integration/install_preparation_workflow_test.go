@@ -48,9 +48,9 @@ func preparationBackup(w installWorkflow, plan install.Plan, path string) string
 
 func preparationRetryWorkflow(t *testing.T) (installWorkflow, install.Plan) {
 	t.Helper()
-	w := newInstallWorkflow(t, "opencode@1.18.31", "openai", "gpt-5.6",
+	w := newInstallWorkflow(t, "opencode@2.4.5", "openai", "gpt-5.6",
 		"{\"model\":\"openai/old\",\"keep\":true}\n", "")
-	w.args = append(w.args, "--default", "--manifest", "opencode@1.18.31="+w.config+".profile-mango.manifest.json")
+	w.args = append(w.args, "--default", "--manifest", "opencode@2.4.5="+w.config+".profile-mango.manifest.json")
 	applyPreparationPlan(t, w, w.plan(t))
 	bindings := "routes:\n  primary:\n    provider: openai\n    transport: native\n    authentication: oauth\n    model: gpt-5.6-next\n    effort: high\n"
 	if err := os.WriteFile(filepath.Join(w.root, "bindings.yaml"), []byte(bindings), 0o600); err != nil {

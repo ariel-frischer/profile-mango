@@ -84,7 +84,7 @@ func TestInstallWritesSupportedEffort(t *testing.T) {
 		want   string
 	}{
 		"claude-code effortLevel": {target: "claude-code", want: `"effortLevel": "medium"`},
-		"opencode agent variant":  {target: "opencode", want: "variant: \"medium\"\n"},
+		"opencode agent variant":  {target: "opencode", want: "model: \"openai/gpt-5.6#medium\"\n"},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -106,7 +106,7 @@ func TestInstallUnsupportedEffortIsExplicitlyNotApplied(t *testing.T) {
 		target, effort, reason, absent string
 	}{
 		"claude-code max": {target: "claude-code", effort: "max", reason: "Claude Code 2.1.278 settings effortLevel accepts only low, medium, high, xhigh", absent: "effortLevel"},
-		"opencode ultra":  {target: "opencode", effort: "ultra", reason: "OpenCode 1.18.31 built-in model variants are only none, minimal, low, medium, high, xhigh, max", absent: "variant"},
+		"opencode ultra":  {target: "opencode", effort: "ultra", reason: "OpenCode 2.4.5 model variants are only none, minimal, low, medium, high, xhigh, max", absent: "#"},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {

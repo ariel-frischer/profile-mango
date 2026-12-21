@@ -36,7 +36,7 @@ mango doctor                   # which agents you have
 mango install default --all    # preview the changes; nothing is written yet
 ```
 
-The preview ends with the exact command to apply it. Pi, OpenClaw and Hermes have
+The preview ends with the exact command to apply it. Pi, Goose, OpenClaw and Hermes have
 no separate `default` profile, so applying `default` edits their main config
 (backed up; `mango undo` restores it). Afterwards:
 
@@ -79,11 +79,13 @@ skipped.
 | --- | --- |
 | Claude Code | Model and effort as a named profile; `CLAUDE.md`; role subagents; skills |
 | Codex | Provider, model, and effort as a named profile; `AGENTS.md`; role subagents; skills |
+| [DeepSeek Harness](docs/public/agents.md#deepseek-harness-dsh) | Headless model and low/high effort via a named `--patch` overlay on `0.2.0-rc.2` |
 | OpenCode | Model, effort, and instructions as a named agent; `AGENTS.md`; role subagents; skills |
 | Pi | Provider, model, and thinking level; `~/AGENTS.md` |
 | Oh My Pi | Model roles with per-role effort as a profile file; `AGENTS.md`, `RULES.md`; role subagents; skills |
 | OpenClaw | Model and thinking level as a named profile; skills and per-agent skill allowlist |
 | Hermes | Provider, model, and effort as a named profile |
+| [Goose CLI](docs/public/agents.md#goose-cli) | Provider and model in the main config (Linux 1.64.0, explicit route required) |
 
 Each agent is tested against a specific version; newer versions still install,
 with a warning. Credential stores, sessions, plugins, and MCP are left alone;

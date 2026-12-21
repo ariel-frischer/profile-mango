@@ -33,10 +33,6 @@ func addOhMyPiPresets(input AdapterInput, patch Patch, global bool) (Patch, erro
 	}
 	file := &patch.Files[0]
 	routes := ohMyPiPresetRoutes(input.Bindings)
-	roleSource, err := ohMyPiPresetRoleSource(input, patch, global)
-	if err != nil {
-		return Patch{}, err
-	}
 	if global {
 		markers, err := ohMyPiPresetRoleMarkers(input, routes)
 		if err != nil {
@@ -44,11 +40,11 @@ func addOhMyPiPresets(input AdapterInput, patch Patch, global bool) (Patch, erro
 		}
 		file.Ownership = append(file.Ownership, markers...)
 	}
-	presets, err := ohmypi.PatchPresets(file.Content, routes, roleSource)
+	priors := fieldPriors(input.Ownership, input.ConfigPath, ohMyPiPresetPriorPrefix)
+	presets, err := patchOhMyPiPresets(input, patch, routes, priors, global)
 	if err != nil {
 		return Patch{}, err
 	}
-	priors := fieldPriors(input.Ownership, input.ConfigPath, ohMyPiPresetPriorPrefix)
 	names, err := recordOhMyPiPresets(input, &patch, presets, priors, global)
 	if err != nil {
 		return Patch{}, err
@@ -61,6 +57,77 @@ func addOhMyPiPresets(input AdapterInput, patch Patch, global bool) (Patch, erro
 	}
 	patch.Diagnostics.Add(profilemango.SeverityWarning, "ohmypi.install.model_presets", "config.modelPresets", "model presets: "+strings.Join(names, ", ")+"; switch in omp with /modelpreset switch <name> or /models Roles Ctrl+Left/Right; only roles and default thinking switch, task.maxEffort and profile resources stay applied", 0, 0)
 	return patch, nil
+}
+
+func patchOhMyPiPresets(input AdapterInput, patch Patch, routes map[string]profilemango.RouteBinding, priors map[string]string, global bool) (ohmypi.PresetPatch, error) {
+	roleSource, err := ohMyPiPresetRoleSource(input, patch, global)
+	if err != nil {
+		return ohmypi.PresetPatch{}, err
+	}
+	if !global || len(priors) < 2 {
+		return ohmypi.PatchPresets(patch.Files[0].Content, routes, roleSource)
+	}
+	local, err := distinctPresetRoles(input, routes, priors)
+	if err != nil {
+		return ohmypi.PresetPatch{}, err
+	}
+	return ohmypi.PatchPresetsWithCarry(patch.Files[0].Content, routes, roleSource, local)
+}
+
+// A shared selector follows active edits. Different values in owned presets
+// are local choices, except slots previously assigned by a binding (release).
+func distinctPresetRoles(input AdapterInput, routes map[string]profilemango.RouteBinding, priors map[string]string) (map[string]map[string]string, error) {
+	const prefix = "config.modelPresets."
+	var paths []string
+	for route := range routes {
+		name := ohmypi.PresetName(route)
+		if _, owned := priors[name]; owned {
+			paths = append(paths, prefix+name)
+		}
+	}
+	slices.Sort(paths)
+	values, err := ohmypi.ConfigValues(input.Config.Content, paths)
+	if err != nil {
+		return nil, err
+	}
+	local := map[string]map[string]string{}
+	for _, path := range paths {
+		value := values[path]
+		if value == "" {
+			continue
+		}
+		name := strings.TrimPrefix(path, prefix)
+		var preset ohmypi.ModelPreset
+		if err := json.Unmarshal([]byte(value), &preset); err != nil {
+			return nil, fmt.Errorf("reading preset %s: %w", name, err)
+		}
+		for slot := range fieldPriors(input.Ownership, input.ConfigPath, ohMyPiPresetRolePrefix(name)) {
+			delete(preset.ModelRoles, slot)
+		}
+		local[name] = preset.ModelRoles
+	}
+	removeSharedSelectors(local)
+	return local, nil
+}
+
+func removeSharedSelectors(local map[string]map[string]string) {
+	first := map[string]string{}
+	distinct := map[string]bool{}
+	for _, roles := range local {
+		for slot, selector := range roles {
+			if prior, seen := first[slot]; seen && prior != selector {
+				distinct[slot] = true
+			}
+			first[slot] = selector
+		}
+	}
+	for _, roles := range local {
+		for slot := range roles {
+			if !distinct[slot] {
+				delete(roles, slot)
+			}
+		}
+	}
 }
 
 func recordOhMyPiPresets(input AdapterInput, patch *Patch, presets ohmypi.PresetPatch, priors map[string]string, global bool) ([]string, error) {

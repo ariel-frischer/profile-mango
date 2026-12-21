@@ -43,7 +43,7 @@ func TestInstallOptionValidationTable(t *testing.T) {
 
 func TestInstallTargetAndConfigPathParsing(t *testing.T) {
 	requests, err := installTargets(installOptions{
-		targets: []string{"codex@0.157.1", "opencode@1.18.31"},
+		targets: []string{"codex@0.157.1", "opencode@2.4.5"},
 		configs: []string{"opencode=/synthetic/opencode.json", "codex=/synthetic/config.toml"},
 	}, install.DefaultRegistry())
 	if err != nil {
@@ -78,14 +78,14 @@ func TestInstallTargetSelectionTable(t *testing.T) {
 		"exact mapping wins over bare": {options: installOptions{targets: []string{"codex"}, configs: []string{"codex=/s/bare", "codex@0.157.1=/s/exact"}, manifests: []string{"codex=/s/m"}},
 			want: []want{{target: "codex@0.157.1", config: "/s/exact", manifest: "/s/m"}}},
 		"bare agent selector": {options: installOptions{agents: []string{"opencode=subagent:mango-review"}, configs: []string{"opencode=/s/agents/mango-review.md"}},
-			want: []want{{target: "opencode@1.18.31", config: "/s/agents/mango-review.md", agent: "subagent:mango-review"}}},
+			want: []want{{target: "opencode@2.4.5", config: "/s/agents/mango-review.md", agent: "subagent:mango-review"}}},
 		"config version mismatch":  {options: installOptions{targets: []string{"codex"}, configs: []string{"codex@0.153.0=/s/c"}}, wantErr: "--config target codex@0.153.0 does not match"},
 		"manifest without target":  {options: installOptions{targets: []string{"codex"}, manifests: []string{"pi=/s/m"}}, wantErr: "--manifest target pi does not match"},
 		"agent without target":     {options: installOptions{targets: []string{"opencode"}, agents: []string{"codex=primary:x"}}, wantErr: "--agent target codex does not match"},
 		"all rejects unknown":      {options: installOptions{all: true, configs: []string{"nope=/s/c"}}, wantErr: "--config target nope does not match"},
 		"duplicate resolved":       {options: installOptions{targets: []string{"codex", "codex@0.157.1"}}, want: []want{{target: "codex@0.157.1"}}},
 		"duplicate config":         {options: installOptions{targets: []string{"codex"}, configs: []string{"codex=/a"}, legacyConfigs: []string{"codex=/b"}}, wantErr: "duplicate --config mapping: codex"},
-		"unknown bare target":      {options: installOptions{targets: []string{"jcode-fork"}}, wantErr: `unknown target "jcode-fork"; valid targets: claude-code, codex, hermes, oh-my-pi, openclaw, opencode, pi`},
+		"unknown bare target":      {options: installOptions{targets: []string{"jcode-fork"}}, wantErr: `unknown target "jcode-fork"; valid targets: claude-code, codex, dsh, goose, hermes, oh-my-pi, openclaw, opencode, pi`},
 		"config missing separator": {options: installOptions{configs: []string{"/s/settings.json"}}, wantErr: "--config must use target[@version]=value"},
 		"config empty version":     {options: installOptions{configs: []string{"codex@=/s/c"}}, wantErr: "target or target@version"},
 		"config path as target":    {options: installOptions{configs: []string{"a/b=/s/c"}}, wantErr: "simple name"},
@@ -167,15 +167,15 @@ func TestInstallHelpShowsOneConfigFlag(t *testing.T) {
 }
 
 func TestInstallNamedAgentSelection(t *testing.T) {
-	options := installOptions{targets: []string{"opencode@1.18.31"}, agents: []string{"opencode@1.18.31=subagent:mango-review"}, configs: []string{"opencode@1.18.31=/synthetic/agents/mango-review.md"}}
+	options := installOptions{targets: []string{"opencode@2.4.5"}, agents: []string{"opencode@2.4.5=subagent:mango-review"}, configs: []string{"opencode@2.4.5=/synthetic/agents/mango-review.md"}}
 	requests, err := installTargets(options, install.DefaultRegistry())
 	if err != nil || len(requests) != 1 || requests[0].Agent != (install.AgentDestination{Mode: "subagent", Name: "mango-review"}) {
 		t.Fatalf("requests = %#v, err = %v", requests, err)
 	}
 	for name, options := range map[string]installOptions{
-		"missing target": {targets: []string{"opencode@1.18.31"}, agents: []string{"codex@0.157.1=primary:mango-review"}},
-		"malformed":      {targets: []string{"opencode@1.18.31"}, agents: []string{"opencode@1.18.31=primary"}},
-		"duplicate":      {targets: []string{"opencode@1.18.31"}, agents: []string{"opencode@1.18.31=primary:mango-review", "opencode@1.18.31=subagent:mango-review"}},
+		"missing target": {targets: []string{"opencode@2.4.5"}, agents: []string{"codex@0.157.1=primary:mango-review"}},
+		"malformed":      {targets: []string{"opencode@2.4.5"}, agents: []string{"opencode@2.4.5=primary"}},
+		"duplicate":      {targets: []string{"opencode@2.4.5"}, agents: []string{"opencode@2.4.5=primary:mango-review", "opencode@2.4.5=subagent:mango-review"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := installTargets(options, install.DefaultRegistry()); err == nil {
@@ -280,7 +280,7 @@ func TestInstallAllIncludesOpenCodeAndExcludesExperimentalJcode(t *testing.T) {
 		joined = append(joined, target.String())
 	}
 	text := strings.Join(joined, ",")
-	if !strings.Contains(text, "opencode@1.18.31") || strings.Contains(text, "jcode-fork") {
+	if !strings.Contains(text, "opencode@2.4.5") || strings.Contains(text, "jcode-fork") {
 		t.Fatalf("production targets = %s", text)
 	}
 }
@@ -583,7 +583,7 @@ func cliOpenCodeInstallFixture(t *testing.T) (installOptions, string, string) {
 	writeFile(t, config, before)
 	return installOptions{
 		profiles: profiles, resourceRoot: root, bindings: bindings,
-		targets: []string{"opencode@1.18.31"}, configs: []string{"opencode=" + config},
+		targets: []string{"opencode@2.4.5"}, configs: []string{"opencode=" + config},
 		override: true, jsonOutput: true, makeDefault: true,
 	}, config, before
 }
@@ -623,7 +623,7 @@ func TestInstallOpenCodeModelAtExplicitDisposablePath(t *testing.T) {
 	writeFile(t, config, before)
 	options := installOptions{
 		profiles: profiles, resourceRoot: root, bindings: bindings,
-		targets: []string{"opencode@1.18.31"}, configs: []string{"opencode=" + config},
+		targets: []string{"opencode@2.4.5"}, configs: []string{"opencode=" + config},
 		override: true, jsonOutput: true, makeDefault: true,
 	}
 	var planOutput bytes.Buffer

@@ -9,75 +9,23 @@ profile-mango: Define portable coding-agent behavior once and compile it into de
 - **Layout:** CLI + library
 - **Env prefix:** `PROFILE_MANGO`
 
-## Constitution and Scope
+## Scope and evidence
 
-Consult and follow [`.autospec/constitution.yaml`](.autospec/constitution.yaml) for relevant planning, implementation, review, and documentation. Use [`docs/dev/project-scope.md`](docs/dev/project-scope.md) to distinguish shipped capabilities, intended targets, and proposed defaults. Check affected principles proportionally: documentation normally needs factual/link/scope checks, while code, contracts, and compatibility claims need relevant tests and evidence. Surface conflicts explicitly rather than silently bypassing the constitution.
+Use [project scope](docs/dev/project-scope.md) to distinguish shipped features from intended targets and proposed defaults. Roadmaps grant neither approval nor support. Use Autospec only when explicitly requested. Surface conflicts.
 
-For target configuration work, consult the version-qualified [`docs/dev/agents/`](docs/dev/agents/README.md) references before fresh research. Treat their documentation provenance separately from installed observations, tested evidence, and supported capabilities.
+- Keep shared intent in `pkg/profilemango` and target differences in `pkg/adapters`. Add abstractions or dependencies only for demonstrated needs. Keep workflows simple with runnable offline examples and reproducible fixtures.
+- For target work, start with [versioned references](docs/dev/agents/README.md) before fresh research. Qualify claims by version and environment. Distinguish docs, installed observations, fixtures, isolated native checks and authorized runtime evidence. None proves a stronger claim.
+- Report fidelity, delivery and enforcement separately, including partial, unsupported or unknown mappings. Check precedence and bypasses. Instructions cannot enforce permissions. Diagnostics name the affected intent, limit and remedy (or none known).
+- Reject ambiguity, permission expansion and unverifiable required security or exact routes. Never substitute providers or auth routes. Rejected previews stay inert. For qualified subset installs, bind every skip to the plan ID and show it in human and JSON plans; never count it as honored.
+- Reproduce inspectable results from identical inputs and contract/adapter versions. Version persisted public contracts in `schemas/`; document incompatible changes and migration. Check changed semantics with schema, golden and negative cases.
+- Keep profiles user-owned without a required service. Separate portable policy, local bindings and target credentials. Read only authorized inputs and state. Keep secrets out of profiles, artifacts and diagnostics. Ordinary development needs no credentials or model calls. Live or costly checks require explicit approval.
+- Retain proportional evidence: check facts, links and scope for docs; test changed behavior, support claims, secret exclusion and preservation of unrelated state where relevant.
 
-## Command Map
+## Commands and layout
 
-```bash
-make help           # List Make targets
-make deps           # Download Go modules
-make install        # Install mango (+ profile-mango alias) to ~/.local/bin (PROFILE_MANGO_INSTALL_DIR overrides)
-make build          # Build ./bin/mango with version ldflags
-make bin            # Alias for build
-make run            # Run ./cmd/mango
-make go-install     # Compatibility alias for installing mango
-make install-global # Alias for go-install
-make test           # Run tests
-make test-v         # Run tests verbosely
-make test-coverage  # Run tests with race detector and coverage
-make lint           # Run linters (golangci-lint, fallback go vet)
-make format         # Run go fmt ./...
-make clean          # Remove build artifacts
-make worktree BRANCH=agent/name   # Create an isolated agent worktree
-make worktree-clean              # Clean merged agent worktrees
-make prep-release VERSION=v0.1.0  # Run release preflight
-make release VERSION=v0.1.0       # Alias for prep-release
-```
-
-CLI smoke checks:
-
-```bash
-go run ./cmd/mango --help
-go run ./cmd/mango version
-go run ./cmd/mango home
-go run ./cmd/mango validate <profile.yaml> [--bindings <local.yaml>] [--json]
-go run ./cmd/mango status [--json]          # read-only: managed profile per agent, drift
-go run ./cmd/mango use <profile>             # plan only; sandbox HOME before --apply
-go run ./cmd/mango route list [--json]      # routes; route set/unset edit bindings in place
-```
-
-## File Layout
-
-```
-cmd/mango/          # CLI entry point (cobra)
-  main.go             # binary entry point
-  root.go             # root command, persistent flags, command wiring
-  version.go          # version subcommand
-  validate.go         # offline strict profile/binding validation
-  help.go             # custom help formatting
-  home.go             # effective global profile-home inspection
-internal/
-  profilehome/        # --home/env/user-home resolution
-  version/            # version info injected via ldflags
-pkg/profilemango/      # pure canonical domain, parsing, resolution, resource hashing
-  testdata/fixtures/  # route-only, constrained, and unsupported fixtures
-  testdata/golden/    # deterministic resolved output
-pkg/adapters/          # per-agent renderers and native installers
-pkg/install/           # plan, apply, undo, and manifest state machine
-schemas/               # versioned profile, binding, plan, and manifest contracts
-docs/dev/              # target evidence and support boundaries
-docs/public/           # user-facing documentation
-assets/                # demo content (GIFs, screenshots)
-.github/workflows/     # GitHub Actions CI (ci.yml) + tag release (release.yml)
-.goreleaser.yaml       # GitHub release build config
-CHANGELOG.yaml        # changelog source
-CHANGELOG.md          # generated changelog output
-.chlog.yaml           # changelog config
-```
+- `make help` lists targets and aliases. Use `make worktree BRANCH=agent/name` for isolation, `make build` for `bin/mango`, `make install` for `mango` and `profile-mango` in `~/.local/bin` (override `PROFILE_MANGO_INSTALL_DIR`).
+- Smoke via `go run ./cmd/mango` with `--help`, `version`, `home`, `validate <profile.yaml> [--bindings <local.yaml>] [--json]`, `status [--json]` (read-only drift) or `route list [--json]`. Route set/unset edit bindings in place. `use <profile>` plans only; sandbox HOME before `--apply`.
+- `internal/profilehome` resolves paths; `pkg/install` owns plan, apply, undo and manifests. See `docs/dev/` for evidence and `docs/public/` for user docs.
 
 ## Profile Home Behavior
 

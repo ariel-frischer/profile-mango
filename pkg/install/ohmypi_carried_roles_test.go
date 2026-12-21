@@ -4,10 +4,49 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"gopkg.in/yaml.v3"
 )
+
+func TestOhMyPiInstructionUpdateKeepsDistinctPresetRoles(t *testing.T) {
+	request, root := ohMyPiTestRequest(t)
+	config := request.Targets[0].ConfigPath
+	instructions := filepath.Join(root, "instructions.md")
+	writeInstallTestFile(t, instructions, "first\n")
+	writeInstallTestFile(t, filepath.Join(request.ProfilesRoot, request.ProfileName, "profile.yaml"),
+		"route: primary\nglobalInstructions:\n  oh-my-pi:\n    AGENTS.md: instructions.md\n")
+	writeInstallTestFile(t, request.BindingsPath, ohMyPiTestBindings+"  alternate:\n    provider: openai\n    model: alternate\n    effort: low\n")
+	writeInstallTestFile(t, config, "modelRoles:\n  code: user/active\n")
+	applySwitchTestPlan(t, request)
+	data, err := os.ReadFile(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, after, ok := strings.Cut(string(data), "mango-alternate:")
+	if !ok || !strings.Contains(after, "user/active") {
+		t.Fatal("missing carried code slot")
+	}
+	edited := before + "mango-alternate:" + strings.Replace(after, "user/active", "user/alternate", 1)
+	writeInstallTestFile(t, config, edited)
+	writeInstallTestFile(t, instructions, "second\n")
+	request.Override = false
+	if plan, err := BuildPlan(request); err != nil || plan.Targets[0].Status != StatusConflict {
+		t.Fatalf("preset edit must block: %v %s", err, plan.Status)
+	}
+	request.Override = true
+	applySwitchTestPlan(t, request)
+	assertInstallTestFile(t, config, edited)
+	assertInstallTestFile(t, filepath.Join(filepath.Dir(config), "AGENTS.md"), "second\n")
+	request.Override = false
+	if plan, err := BuildPlan(request); err != nil || plan.Status != StatusNoop {
+		t.Fatalf("replan: %v %s %v", err, plan.Status, plan.Diagnostics)
+	}
+	applyUndo(t, UndoRequest{Target: request.Targets[0].Target, ConfigPath: config, Registry: request.Registry, StateDir: testStateDir})
+	assertInstallTestFile(t, config, edited)
+	assertInstallTestFile(t, filepath.Join(filepath.Dir(config), "AGENTS.md"), "first\n")
+}
 
 func TestOhMyPiPresetsCarryUnmanagedRoles(t *testing.T) {
 	for _, global := range []bool{true, false} {
